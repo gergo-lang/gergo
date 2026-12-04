@@ -1,10 +1,12 @@
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+
 # Gergo research program and project specification
 
 **Version 0.1 · Proposal for review · 4 December 2026**
 
 Gergo is a proposed open-source project on programming languages and tools for coding agents. The first question is whether an agent can make several correct changes to an existing program, keep the changes easy to review, and hand the work to another agent. Start by testing structured edits and explicit contracts in ordinary Go. Use a small experimental language core to test any remaining language hypothesis. Go is the first planned source-code target. Data pipelines are a secondary test of transfer to another area.
 
-[Roadmap](roadmap.md)
+[Roadmap](roadmap.md) · [Glossary](glossary.md) · [Research library](research-library.md)
 
 ## 1. Idea, scope, and research questions
 

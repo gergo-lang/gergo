@@ -1,3 +1,5 @@
+<!-- SPDX-License-Identifier: MPL-2.0 -->
+
 # How Gergo should evolve
 
 Gergo asks whether coding agents can make and hand over correct changes more reliably. Start by testing the tools in Go. Use the results to decide what an experimental language should add.
