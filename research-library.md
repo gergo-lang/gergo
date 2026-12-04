@@ -30,10 +30,11 @@ These sources support the questions in the [project plan](project-plan.md). Each
 | **R18** · Avelino, Constantinou, Valente, and Serebrenik. *On the Abandonment and Survival of Open Source Projects*. ESEM 2019. [Paper](https://doi.org/10.1109/ESEM.2019.8870181). | Observes how maintainers take over selected popular GitHub projects. Practice transfer and release with several owners. The study does not predict survival of a new project. |
 | **R19** · Liskov and Wing. *A Behavioral Notion of Subtyping*. ACM TOPLAS, 1994. [Paper](https://doi.org/10.1145/197320.197383). | Defines how behavior, including properties over past states, can be preserved. For F2 and F4, test compatible behavior and history where the contract requires it. |
 | **R20** · Viktor Kjellberg, Miroslaw Staron, and Farnaz Fotrousi. *From LLMs to Agents in Programming: The Impact of Providing an LLM with a Compiler*. IEEE SANER 2026, pp. 103–113. [Published paper](https://doi.org/10.1109/SANER67736.2026.00021) · [Chalmers record](https://research.chalmers.se/en/publication/553123). | Iterative GCC feedback raised compilation success by 5.3 to 79.4 percentage points, depending on the model. The study compared 16 models on 699 C tasks from Rosetta Code. See the [limits and implications for Gergo](#compiler-feedback-for-coding-agents). |
+| **R21** · Kim, Hsu, Wang, Garg, Kumar, and Ramanathan. *CodeStruct: Code Agents over Structured Action Spaces*. ACL 2026. [Published paper](https://aclanthology.org/2026.acl-long.607/). | The tool gives agents symbol-level reads and edits. On SWE-Bench Verified, the share of successful runs rose by 1.2 to 5.0 percentage points for four of six models. One gained 20.8 points and used more tokens. One fell by 0.2 points and used fewer tokens. Gergo tests what revision and contract checks add to an existing structured editor on multi-step Go tasks. |
 
 ### Compiler feedback for coding agents
 
-**What the study measured.** The feedback group had up to five attempts. The baseline had one. The gain measures the effect of feedback and extra attempts together. The authors checked compilation and compared generated code with reference solutions using similarity scores. Functional correctness and runtime behavior were outside the evaluation. The tasks were single-file C programs from one dataset. The paper studied iterative repair with GCC messages. It left structured diagnostics and graph-based editing open. Checked 4 December 2026. [Author preprint, methods, results, and limits](https://arxiv.org/html/2601.12146v1#S5)
+**What the study measured.** The feedback group had up to five attempts. The baseline had one. The gain measures feedback and extra attempts together. Across the 699 single-file C tasks, the authors measured compilation and similarity to reference solutions. They also checked functionality by hand on three tasks. Those checks found fewer outright failures with feedback, with no clear increase in fully correct solutions. The paper studied iterative repair with GCC messages and left structured diagnostics and graph-based editing open. Checked 4 December 2026. [Results and Table I](https://arxiv.org/html/2601.12146v1#S4.SS1) · [Study limits](https://arxiv.org/html/2601.12146v1#S5)
 
 **Use in Gergo.** Give both groups the same retry limit and use independent tests to check behavior. In the first Go experiment, give both groups the same feedback so the comparison measures how each edit is submitted. [Go experiment in the project plan](project-plan.md#go-experiment-on-text-patches-and-structured-edits)
 
@@ -43,7 +44,8 @@ These sources support the questions in the [project plan](project-plan.md). Each
 |---|---|
 | **P01** · Wang et al. *FeatureArc: Benchmarking Coding Agents on Evolving Features*. [arXiv 2610.37434](https://arxiv.org/abs/2610.37434). | Design reference for testing new and old requirements as agents work on their own earlier code. The library uses the preprint version. |
 | **P02** · *Multi-step SWE: Can Coding Agents Keep Building on Their Own Code Over Long Horizons?* [arXiv 2611.07166](https://arxiv.org/abs/2611.07166). | A method example for a continuing workspace and sequential changes. Its domains and time limits may not fit Gergo. |
-| **P03** · *SWE-INTERACT*. [arXiv 2606.30573](https://arxiv.org/abs/2606.30573). | A method example for separating useful questions or safe refusals from guessing and code generation. |
+| **P03** · Raghavendra, Gunjal, Sabharwal, and He. *SWE-INTERACT: Reimagining SWE Benchmarks as User-Driven Long-Horizon Coding Sessions*. [arXiv 2606.30573](https://arxiv.org/abs/2606.30573). | A simulated user reveals requirements across several turns and gives feedback on the agent's work. Use it as a reference for designing tasks where requirements change. |
+| **P04** · Glukhov, Conti, Bogomolov, Golubev, and Bezzubov. *Diff-XYZ: A Benchmark for Evaluating Diff Understanding*. [arXiv 2510.12487v2](https://arxiv.org/abs/2510.12487v2). | Results depend on the format, task, and model size. The benchmark tests applying, reversing, and producing diffs. Use it to justify testing more than one text format on Gergo's practice tasks. |
 
 ## Standards, official documentation, and research reports
 
@@ -54,6 +56,12 @@ These sources support the questions in the [project plan](project-plan.md). Each
 | **T03** · [Git update-ref](https://git-scm.com/docs/git-update-ref). | A conditional update to a Git reference. Checking the candidate's behavior is a separate step. |
 | **T04** · OpenAI, [Separating signal from noise in coding evaluations](https://openai.com/index/separating-signal-from-noise-coding-evaluations/), 2026. | A first-party technical audit of task instructions, leakage, and test errors. Use it to improve evaluation. It is listed separately from peer-reviewed work. |
 | **T05** · [ACM SIGSOFT Empirical Standards](https://www2.sigsoft.org/EmpiricalStandards/) and [artifact requirements](https://www2.sigsoft.org/EmpiricalStandards/docs/standards). | Guidance for study methods, analysis, and artifact packages. Report which results an outside person actually reproduced. |
+| **T06** · [gopls MCP documentation](https://go.dev/gopls/features/mcp). | Go's language server can expose some operations directly to coding agents. Use it as a source of Go code facts. Record which operations and version the benchmark uses. |
+| **T07** · [Serena features](https://oraios.github.io/serena/01-about/025_features.html). | Serena can find references and edit named symbols, including replacing function bodies. Use it as an existing structured editing baseline. Check which operations work on the chosen Go tasks. |
+
+## Research and tools for the Go comparison
+
+Use R21 to position the work against published structured editing research. Use T06 and T07 to build the baselines. Use P04 to choose text formats to try in the pilot. Use R12 to check if annotated Go can express an important rule before proposing that rule for Gergo Core. The main study asks whether revision and contract checks improve acceptance, cost, and handover across a sequence of Go changes. [Go benchmark and experiment](project-plan.md#go-benchmark)
 
 ## How to maintain the library
 
@@ -63,4 +71,4 @@ These sources support the questions in the [project plan](project-plan.md). Each
 4. Link to the verified published version when available. Keep older version details if the title or results changed. Count one work once.
 5. Keep Gergo experiments and design decisions separate from external research. Report which setup each Gergo result applies to.
 
-Start with R05, R12, R03, and R20 for M1. Read R01, R02, R04, and R07 before the language experiment. Read R09 and R10 before promising an export. Use R06, R13, R14, R17, and T05 for the main study. Use R15 and R18 for public support and handover decisions.
+Start with R05, R12, R03, R20, R21, P04, T06, and T07 for M1. Read R01, R02, R04, R07, and R11 before the language experiment. Read R09 and R10 before promising an export. Use R06, R13, R14, R17, and T05 for the main study. Use R15 and R18 for public support and handover decisions.

@@ -4,7 +4,9 @@
 
 **Version 0.1 · Proposal for review · 4 December 2026**
 
-Gergo is a proposed open-source project on programming languages and tools for coding agents. The first question is whether an agent can make several correct changes to an existing program, keep the changes easy to review, and hand the work to another agent. Start by testing structured edits and explicit contracts in ordinary Go. Use a small experimental language core to test any remaining language hypothesis. Go is the first planned source-code target. Data pipelines are a secondary test of transfer to another area.
+Gergo is an open-source research project about how coding agents make and hand over correct changes. The first deliverable is a [Go benchmark](#go-benchmark) for several changes to an existing program. Use it to compare existing editing tools with edits that check the source revision and expected behavior. Build Gergo Core only if the study identifies an important failure that practical Go checks leave open and a specific language rule could address. Go is the first planned output if Core proceeds. Data pipelines are a separate test of whether a result transfers.
+
+**First hypothesis (provisional).** On multi-step Go tasks, adding revision and contract checks to an existing symbol-level editor raises the share of accepted change sequences by at least 10 percentage points, at no higher cost per accepted sequence. Count failed attempts and human review in that cost. Use the pilot to set the final target and cost limit before the main study.
 
 [Roadmap](roadmap.md) · [Glossary](glossary.md) · [Research library](research-library.md)
 
@@ -16,9 +18,9 @@ Useful outcomes include a Go tool, a small language core whose behavior can be c
 
 | ID | Research question | Comparison and measure | What would weaken the idea |
 |---|---|---|---|
-| F1 | Do structured edits tied to a revision help agents change existing programs? | Compare idiomatic Go with a language server, contracts, and tests against the same setup with a structured edit. Measure accepted change sequences, human help, false rejections, and cost. | Simple patches with the same final checks achieve a similar result with less effort. |
+| F1 | Do structured edits tied to a revision help agents change existing programs? | Compare a strong text editor, an existing symbol-level editor, and the same symbol-level editor with revision and contract checks. Use both stable and changing revisions. | Existing tools achieve a similar result with less effort, or the new checks block too many valid edits. |
 | F2 | Do stated types, effects, and contracts make important errors cheaper to find? | Run the same candidates through different checks. Measure early detection, correct code that is rejected, unknown cases, and the cost of maintaining the rules. | Fewer type errors with no reduction in behavior errors, or repeated costs from false rejections and maintenance. |
-| F3 | Does a new way to write Gergo add value? | Compare Gergo text with direct typed input or familiar text over the same capabilities, intermediate representation, facts, and checker. Measure quality and total cost over several changes and model families. | The study rules out a benefit large enough to matter. A wide interval leaves the question open. |
+| F3 | Does a new way to write Gergo add value? | Compare Gergo text with direct typed input and a familiar notation over the same language rules, facts, and checker. Add a renamed version of the familiar notation to test the cost of unfamiliar syntax. Give each option the same documentation and example budget. | The study rules out a benefit large enough to matter. A wide interval leaves the question open. |
 | F4 | Can a team leave Gergo and still maintain code with the same behavior? | Compare the reference interpreter and built Go code with independent expected results. Ask an outside maintainer to change the export in clean CI. Measure compatibility, review time, help, and dependencies. | Unexplained changes in behavior, or a maintainer who needs Gergo or its author to make the change. |
 | F5 | Does the benefit last over time and apply beyond the demo? | Use private tasks in which agents inherit their own code. Run separate replays from a working revision. Test two areas outside data engineering and report the data test separately. Let independent practitioners choose some tasks. | Gains appear only on the first change, with one model, or in a carefully selected part of the task. |
 
@@ -38,7 +40,7 @@ F1 needs no new language. An annotated Go baseline can also test F2. F3 needs an
 
 **All seven can be tested in Go before Gergo Core.** For syntax, semantics, intent, and verification, the Go tests measure a specific convention or tool. Gergo Core would let us test what changes when the language itself defines or enforces the rule. Diagnostics, context locality, and token efficiency can be measured directly in the Go tool and its workflow.
 
-Use the booking engine and versioned file format from the project plan. Compare each pair on the same task and start from equivalent revisions. Use the same model, time and spending limits, and independent acceptance tests. Run each alternative in a fresh session. Give agents the same tools and information except where the experiment deliberately changes them. Repeat across tasks and report uncertainty. Before the main study, set the smallest gain worth pursuing and the largest acceptable drop in correctness. Record incomplete and failed attempts. A serious behavior regression stops the affected claim.
+Use the booking and file-format cases in section 4. Compare each pair on the same task and start from equivalent revisions. Use the same model, time and spending limits, and independent acceptance tests. Run each alternative in a fresh session. Give agents the same tools and information except where the experiment deliberately changes them. Repeat across tasks and report uncertainty. Before the main study, set the smallest gain worth pursuing and the largest acceptable drop in correctness. Record incomplete and failed attempts. A serious behavior regression stops the affected claim.
 
 ##### 1. Canonical syntax
 
@@ -163,16 +165,23 @@ The primary measure is the share of complete non-data sequences that independent
 
 Pair alternatives on the same task. Record the main comparison, unit of analysis, dependencies, budget, smallest valuable gain, and tolerance for regressions before the main run. Freeze the private task set. Test the evaluator with incorrect variants and different valid solutions. Run both inherited agent sequences and replays from a fixed working version. Account for repeated runs and revisions that share a repository or task. Use another environment or model family to check the result. Report uncertainty if the evidence supports either decision. [EvalPlus](https://proceedings.neurips.cc/paper_files/paper/2023/hash/43e9d647ccd3e4b7b5baab53f0368686-Abstract-Conference.html) · [Equivalence tests](https://doi.org/10.1177/1948550617697177) · [Study design and statistical power](https://doi.org/10.1037/xge0000014) · [FeatureArc (preprint)](https://arxiv.org/abs/2610.37434) · [Coding evaluation report](https://openai.com/index/separating-signal-from-noise-coding-evaluations/)
 
+### Go benchmark
+
+Choose a small, maintained Go repository with a license that permits sharing the benchmark. Start with a few realistic sequences of changes and a second-agent handover. For example, a booking sequence can add a waiting list, change cancellation, and then handle a retry without creating a duplicate offer. Choose the first sequence with the repository or task owner.
+
+Publish practice tasks, fixed starting revisions, replay points, and instructions to run them. Keep the main study tasks and expected results private. Use independent behavior tests that accept different correct solutions. Check the tests with known failures, such as a second offer after a retry. The runner records outcomes, attempts, tool and model versions, time, and tokens. Start with a dry run and confirm that all workflows can complete the tasks. Use repeated pilot runs to estimate variation across tasks and the effort needed for review. Then decide how many distinct tasks, repositories, and model families the main study needs. A first pilot in one repository describes that setting.
+
 ### Go experiment on text patches and structured edits
 
-Use the Go booking engine in M1. Ask the agent to change `CancelBooking` so retries never create a second offer and the waiting list keeps its order. Run each task twice in fresh sessions from the same revision. Repeat the comparison across tasks and runs.
+Use the benchmark to compare three workflows. Pilot unified diffs and exact-text replacement on the practice tasks. Set the text baseline for each model before using the private tasks. [Research and tools for the Go comparison](research-library.md#research-and-tools-for-the-go-comparison)
 
-- **Text patch.** Submit a Git patch that changes the Go function body.
-- **Structured edit.** Submit the revision, the function ID, and the replacement Go body through `replace_body`.
+- **Text editing.** Submit changes with the chosen text format. Use `gopls` for code facts.
+- **Existing structured editing.** Use an existing editor such as Serena to change code by symbol, such as a named function or type.
+- **Structured editing with Gergo checks.** Use the same symbol-level operations. Add a check that a proposed change still matches its starting Git revision, and check its stated contracts before accepting it.
 
-Both runs use the same model, source, semantic queries, contracts, allowed edit scope, diagnostic format, and final checks. Give them the same time, token, and retry limits. Review the resulting diffs in the same format and hide which tool made each change. The structured edit still uses Go text for the replacement body. This comparison tests how the edit is submitted. The typed-expression comparison comes later.
+Use the same tasks, model versions, available code facts, contracts, final tests, and time, token, retry, and tuning limits. Document which read and write tools each workflow can use. Route all writes through the assigned editing interface. Give every workflow the same allowed edit scope, including imports or helper declarations where the task needs them. Count unsupported operations and required human help. Start paired runs from the same revision. In some runs, apply a planned change after the agent inspects the code and before it tries to apply its edit. Include cases where the new revision changes a dependency and cases where the change is unrelated. Review the diffs in the same format and hide which tool produced them.
 
-Count the share of changes that pass independent behavior tests and review. Also record regressions, rejected edits, review time, and total model tokens, including failed attempts. Include a later change by a second agent to test handover. Before the main run, state how much improvement would justify keeping the edit tool and how much regression is acceptable. [Kjellberg et al. on compiler feedback and its limits](research-library.md#compiler-feedback-for-coding-agents)
+Score the whole sequence, including the second agent's follow-up. Acceptance requires the independent tests and a review against fixed criteria. Measure accepted sequences, missed regressions, outdated edits caught, valid edits blocked, review time, and total cost. Report review agreement and uncertainty across tasks, repositories, and models. Count all attempts. If the combined checks help, test each check separately before crediting either one. [Kjellberg et al. on compiler feedback and its limits](research-library.md#compiler-feedback-for-coding-agents)
 
 ## 5. Organization, ownership, and infrastructure
 
@@ -184,9 +193,9 @@ Count the share of changes that pass independent behavior tests and review. Also
 | Pilot | Real tasks, requirements, and owners of business and operational decisions. | Let requirement and operations owners decide their parts. Ask someone else to check alternative valid solutions. |
 | Open-source maintenance | Contributions, releases, examples, maintenance, and handover. | Practice making and withdrawing a release with a second maintainer before promising support. [Programming language adoption](https://doi.org/10.1145/2509136.2509515) · [Open-source project survival](https://doi.org/10.1109/ESEM.2019.8870181) |
 
-Three people can cover these five jobs. Record responsibilities and decisions in the project change log and public design proposals where possible. A change to language meaning needs an example, a compatibility assessment, and a conformance case. Choose a license and contribution terms in M0 before publication. Explain how people can give feedback, get credit, and report problems. Someone other than the founder should be able to build or withdraw a release from the written guide.
+Three people can cover these five jobs. Record responsibilities and decisions in the project change log and public design proposals where possible. A change to language meaning needs an example, a compatibility assessment, and a conformance case. The repository uses [MPL-2.0](LICENSE) and has a [contribution guide](CONTRIBUTING.md). Before any Go export ships, state the terms for generated files and identify any Gergo code they include. Someone other than the founder should be able to build or withdraw a release from the written guide.
 
-Proposed repository directories are `spec/`, `core/`, `tools/edit/`, `targets/go/`, `conformance/`, `bench/`, `examples/`, `docs/`, and `decisions/`. Start M1 with documentation, a demo task, the small Go tool, and a reproducible test run. Add the other parts when needed. Store private tasks, expected answers, future requests, and sensitive logs in a separate space with restricted access.
+Start with `bench/` for the public tasks and runner. Add `tools/edit/` if the Go comparison needs new code. Add `spec/`, `core/`, `targets/go/`, and `conformance/` if the corresponding milestones proceed. Store private tasks, expected answers, future requests, and sensitive logs in a separate space with restricted access.
 
 A fresh clone should build and run public test cases without a model key. Continuous integration (CI) runs specification, conflict, and Go conformance tests in a fixed environment. Model runs have a separate spending limit. Record the run ID, code and data hashes, model and date, tool versions, budget, outcome, and measurement log. Label failed runs and configuration changes. Collect approved data and publish a reviewable package where possible. A saved replay can demonstrate the evaluation even if a model changes or disappears. It cannot reproduce every new model output. [Coding evaluation report](https://openai.com/index/separating-signal-from-noise-coding-evaluations/) · [ACM SIGSOFT empirical standards](https://www2.sigsoft.org/EmpiricalStandards/)
 
@@ -194,14 +203,21 @@ A fresh clone should build and run public test cases without a model key. Contin
 
 | Milestone | Deliverable | Acceptance |
 |---|---|---|
-| **M0. Common foundation** | Charter, decision owners, proposed rules, research library, two task briefs, and calibration plan. | Someone outside the project can assess the first task. Decide ownership, license, budget, and quality requirements before publishing or buying experiment resources. |
-| **M1. Go comparison without changing languages** | A small Go tool with read-only queries and a structured edit, plus a Git patch baseline and a booking sequence from realistic work. | Queries report known facts and gaps. Accept a correct change and reject outdated and behaviorally wrong candidates. A new agent or maintainer can do a follow-up. Measure the full cost and willingness to use the tool again. |
+| **M0. Common foundation** | Decision owners, chosen Go repository, research library, task briefs, and pilot plan. | Someone outside the project can assess the first task. Record ownership, resource limits, and quality requirements. |
+| **M1a. First deliverable: Go benchmark** | Public practice tasks, reproducible runner, private main-study tasks, and independent behavior tests. | An outsider can run a practice sequence. Tests accept different correct changes and catch deliberate failures. |
+| **M1b. Go comparison** | Three editing workflows, pilot results, a main-study plan fixed in advance, and a report. | Compare complete sequences and handover. Report stale edits, valid edits blocked, behavior, full cost, and uncertainty. List any important failures that still occur. |
 | **M2. Study the contribution of the language** | A reference interpreter, shared typed core, and experimental text for one remaining problem from M1. | The remaining problem is a testable hypothesis. At least two alternatives can express the same accepted cases. Keep the interpreter separate from the evaluator. |
 | **M3. First Go export** | Readable, buildable Go, an export manifest, and conformance cases. | Built Go agrees with the interpreter and external expected results. An outsider changes the export in a clean Go setup. A serious mismatch puts support on hold. |
-| **M4. Preregistered pilot** | Product, protocol, and language experiments where feasible, with two primary areas and a smaller data test. | Freeze tasks and model conditions. Report coverage, differences, uncertainty, and real review and host work. Say where the evidence is useful and where it is too weak. |
+| **M4. Follow-up studies** | Repeat the useful comparisons in more settings. Run a separate data test and any language experiment that passed the M2 decision. | Freeze tasks and model conditions. Report coverage, uncertainty, and real review and host work. Say where the evidence applies. |
 | **M5. Open release and next decision** | Reproducible artifacts, a conformance profile, a guide, and a decision. | An outsider reproduces the demo. A second maintainer builds and withdraws a test release. Any new target, wider effect model, or multi-agent editing gets a separate case and acceptance test. |
 
-If tools in ordinary Go deliver the benefit, prioritize the useful pieces there. If typed rules help and the text has no separate benefit, keep the syntax experimental. If both help and the exit to Go works, make a small Gergo release. If the small tool also shows little value, publish the useful research results without a support commitment. A serious flaw stops the guarantee it affects, regardless of the average outcome.
+### Decision rules for Gergo Core
+
+Set the smallest worthwhile gain, cost ceiling, and regression limit before the main study. Keep the new checks if the results support a worthwhile gain within those limits. Drop the tested approach if the evidence rules out a worthwhile gain. When the evidence is too uncertain to decide, report an inconclusive result.
+
+Set the smallest worthwhile gain, cost ceiling, and acceptable regression limits after the pilot and before the main study. Keep the editing tool if the evidence supports a worthwhile gain within those limits. If the results rule out a worthwhile gain, stop that line of tool work and publish the findings. If the range of plausible results still includes both decisions, report the result as inconclusive. A serious flaw stops the guarantee it affects.
+
+Start Gergo Core only when the Go study finds a recurring, important failure that existing tools and a practical Go checker leave open. Name the language rule that could address it and agree on a test before building the core. If Go tools solve the problem, continue with the benchmark and the useful Go work. If the core proceeds, test its rules separately from its syntax and require a successful handover to Go before making a language release.
 
 ## 7. First project decisions
 
@@ -210,4 +226,4 @@ If tools in ordinary Go deliver the benefit, prioritize the useful pieces there.
 | Which existing repository and first task? | A repository owner, a real follow-up, one deliberate failure case, and an independent acceptance case. |
 | What result would justify a new language? | Cost of the current Go workflow, at least one recurring class of error, and expected implementation and maintenance costs. Set the threshold before the main study. |
 | What is the boundary of the first contract? | Public outcomes, an owner, permitted changes, and a counterexample. Decide how a failed precondition is reported before coding the core. |
-| Who reviews, publishes, and takes over? | Named responsibilities across maintainers, evaluators, and pilot owners. Plan the license, private test cases, and handover. |
+| Who reviews, publishes, and takes over? | Named responsibilities across maintainers, evaluators, and pilot owners. Plan private test access and handover. |

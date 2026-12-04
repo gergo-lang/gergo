@@ -2,12 +2,12 @@
 
 # Gergo
 
-Gergo is a research project to design a programming language for AI coding agents. AI agents help build Gergo. People guide the research and review changes.
+Gergo is a research project on how AI coding agents make and hand over correct changes. AI agents help build Gergo. People guide the research and review changes.
 
-We start by testing ideas in Go. We want agents to make correct changes, explain what they checked, and hand the work over. English is the project language.
+Our first deliverable is a Go benchmark. We will build a small language core only if the results show a problem that practical Go tools leave open. English is the project language.
 
 - [Project plan and design principles](project-plan.md)
-- [Seven Go experiments](project-plan.md#how-to-test-the-seven-principles)
+- [Go benchmark and main experiment](project-plan.md#go-benchmark)
 - [Roadmap](roadmap.md)
 - [Glossary](glossary.md)
 - [Research library](research-library.md)
