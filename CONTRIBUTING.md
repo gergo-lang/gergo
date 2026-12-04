@@ -10,6 +10,18 @@ You can help by improving the docs, checking a research claim, or trying a [Go e
 
 Contributions use the project's [Mozilla Public License 2.0](LICENSE). Share material you have the right to contribute and keep existing license notices.
 
+## Local checks
+
+Run these commands from the root of your checkout or worktree. Install Git, Make, Python 3, and Go 1.27.4 to run the full set.
+
+| Command | What it runs |
+|---|---|
+| `make test` | The booking starter tests and the Python unit tests. Works offline. |
+| `make replay` | The two public pilot replays. Fetches the pinned version of `robfig/cron` by default. |
+| `make check` | The same tests and replays as GitHub Actions. |
+
+If you already have a clone of `robfig/cron` with the pinned commit, run `make check CRON_SOURCE='/path/to/cron'` to run offline. To save one raw report, run `make replay-pilot > pilot.json` or `make replay-comparison > comparison.json`. [Benchmark handbook](bench/README.md)
+
 ## Sign-off and AI assistance
 
 The DCO sign-off rule applies to new commits in future pull requests. Commits already published in Gergo keep their original history.
