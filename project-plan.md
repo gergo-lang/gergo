@@ -1,0 +1,185 @@
+# Gergo research program and project specification
+
+**Version 0.1 · Proposal for review · 4 December 2026**
+
+Gergo is a proposed open-source project on programming languages and tools for coding agents. The first question is whether an agent can make several correct changes to an existing program, keep the changes easy to review, and hand the work to another agent. Start by testing structured edits and explicit contracts in ordinary Go. Use a small experimental language core to test any remaining language hypothesis. Go is the first planned source-code target. Data pipelines are a secondary test of transfer to another area.
+
+[Roadmap](roadmap.md)
+
+## 1. Idea, scope, and research questions
+
+An agent should be able to find the relevant part of a program, propose a bounded change, and report what was checked, under which assumptions, and what remains unknown. A local view can still miss a wider effect. A person should be able to review the change in Git and, once export exists, take over the result with normal Go tools.
+
+Useful outcomes include a Go tool, a small language core whose behavior can be checked, a benchmark for sequences of changes, or a combination. Report meaningful results even when they show no benefit. Measure the contribution of each part before crediting the whole language. [Type-constrained code generation](https://doi.org/10.1145/3729274) · [SWE-agent](https://papers.nips.cc/paper_files/paper/2024/hash/5a7c947568c1b1328ccc5230172e1e7c-Abstract-Conference.html) · [Agentless](https://doi.org/10.1145/3715754)
+
+| ID | Research question | Comparison and measure | What would weaken the idea |
+|---|---|---|---|
+| F1 | Do structured edits tied to a revision help agents change existing programs? | Compare idiomatic Go with a language server, contracts, and tests against the same setup with a structured edit. Measure accepted change sequences, human help, false rejections, and cost. | Simple patches with the same final checks achieve a similar result with less effort. |
+| F2 | Do stated types, effects, and contracts make important errors cheaper to find? | Run the same candidates through different checks. Measure early detection, correct code that is rejected, unknown cases, and the cost of maintaining the rules. | Fewer type errors with no reduction in behavior errors, or repeated costs from false rejections and maintenance. |
+| F3 | Does a new way to write Gergo add value? | Compare Gergo text with direct typed input or familiar text over the same capabilities, intermediate representation, facts, and checker. Measure quality and total cost over several changes and model families. | The study rules out a benefit large enough to matter. A wide interval leaves the question open. |
+| F4 | Can a team leave Gergo and still maintain code with the same behavior? | Compare the reference interpreter and built Go code with independent expected results. Ask an outside maintainer to change the export in clean CI. Measure compatibility, review time, help, and dependencies. | Unexplained changes in behavior, or a maintainer who needs Gergo or its author to make the change. |
+| F5 | Does the benefit last over time and apply beyond the demo? | Use private tasks in which agents inherit their own code. Run separate replays from a working revision. Test two areas outside data engineering and report the data test separately. Let independent practitioners choose some tasks. | Gains appear only on the first change, with one model, or in a carefully selected part of the task. |
+
+F1 needs no new language. An annotated Go baseline can also test F2. F3 needs an alternative way to write the same program and should be reported separately from the product comparison. Additional output targets and multiple agents editing together need their own tests and budgets.
+
+### Design principles
+
+- **Canonical syntax.** Define one preferred way to write each language construct. Keep extra forms only when they serve a clear purpose.
+- **Explicit semantics.** Make the rules for program behavior clear. State how the language handles cases such as missing values, errors, and effects outside the program.
+- **Intent-first.** Give programmers and agents a direct way to state what the code should do, what it must preserve, and what it expects from callers. Make contracts and expected behavior part of the language.
+- **Machine-readable diagnostics.** Give compiler errors stable codes and structured details, such as the location and the rule that failed. Agents can use this information to identify the problem, propose a fix, and check it.
+- **Verifiability.** Design the language so that tools can check whether code meets stated requirements. Report which properties were checked, how they were checked, and what remains unknown.
+- **Context locality.** Give agents the code, contracts, and relevant dependencies they need to understand and change a specific part of the system. Flag changes that may affect other parts or need more context.
+- **Token efficiency.** Reduce the total number of model tokens needed to complete and check a task. Count the prompts, code, tool results, and retries across the full task.
+
+#### How to test the seven principles
+
+**All seven can be tested in Go before Gergo Core.** For syntax, semantics, intent, and verification, the Go tests measure a specific convention or tool. Gergo Core would let us test what changes when the language itself defines or enforces the rule. Diagnostics, context locality, and token efficiency can be measured directly in the Go tool and its workflow.
+
+Use the booking engine and versioned file format from the project plan. Compare each pair on the same task and start from equivalent revisions. Use the same model, time and spending limits, and independent acceptance tests. Run each alternative in a fresh session. Give agents the same tools and information except where the experiment deliberately changes them. Repeat across tasks and report uncertainty. Before the main study, set the smallest gain worth pursuing and the largest acceptable drop in correctness. Record incomplete and failed attempts. A serious behavior regression stops the affected claim.
+
+##### 1. Canonical syntax
+
+- **Example.** Use early returns for booking rejections. An equivalent version puts the successful path inside nested conditions.
+- **Go experiment.** Prepare two versions of the same starting code. In one, use the same style for each rejection. In the other, mix the two valid Go styles. Give the agent the same request to add a cancellation rule. Keep formatting, behavior, and final checks the same. Measure how many changes pass the acceptance tests on the first attempt and how many repair attempts each accepted change takes. Look for more first-attempt passes or fewer repairs with the same final acceptance rate.
+- **With Gergo Core.** Compare a surface with one form against a surface with two forms over the same rules and checks. This tests the language's syntax separately from a Go style convention.
+
+##### 2. Explicit semantics
+
+- **Example.** A booking expires when `now` reaches its deadline. Pass `now` into the rule so the caller can see that the decision depends on time.
+- **Go experiment.** Compare a rule that takes `now` as an input with an equivalent rule that reads time through a shared clock. Both versions use the same clock values in tests and start with the same behavior. Ask the agent to add a grace period. Measure the share of edits that fail any hidden test just before, at, or just after the deadline. Check that the overall acceptance rate holds as boundary errors fall.
+- **With Gergo Core.** Test whether the compiler rejects a direct clock read inside a pure rule and still accepts a rule that receives time as an input.
+
+##### 3. Intent-first
+
+- **Example.** When a confirmed booking is cancelled, offer the slot to the person who has waited longest. Retrying the same cancellation must never create a second offer.
+- **Go experiment.** Give one group of runs these requirements in a plain-text note and the other the same requirements in structured fields linked to the function. Ask both to add a retry path. Keep the rules, examples, normal feedback, and independent tests the same. Measure how many edits pass the new retry cases and all existing priority and duplicate-offer cases. A useful result is a higher share of edits that meet both sets of requirements.
+- **With Gergo Core.** Test whether a contract in the language adds value over the same contract stored next to Go code. Give both versions equivalent checks so that the comparison measures where and how the contract is expressed.
+
+##### 4. Machine-readable diagnostics
+
+- **Example.** A call passes a string where a deadline value is required. The diagnostic gives a stable error code, the source location, and the expected and actual types.
+- **Go experiment.** Take the same set of real build errors and present each as either plain text or structured JSON. Give both forms the same facts, including the code and location. Measure the share of errors fixed on the first attempt without a behavior regression. Also count repair attempts and time to an accepted fix. A useful result is more correct first fixes or faster repair at the same acceptance rate.
+- **Before Core.** The Go tool can test the feedback format directly. Reuse the same measure for future Gergo diagnostics.
+
+##### 5. Verifiability
+
+- **Example.** A place and time may have at most one active booking, even after a retry. A checker explores all request sequences up to a stated length for a small test setup.
+- **Go experiment.** Run the same set of valid and deliberately flawed Go changes through ordinary tests, then through the same tests plus the bounded checker. Include flaws that appear only after several steps, such as a cancellation followed by a retry. Use independent expected results to label the changes. Count flawed changes that pass, valid changes that are blocked, and extra check time. Look for fewer missed violations at an acceptable cost and false rejection rate. Record the length limit and treat longer sequences as unchecked.
+- **With Gergo Core.** Test whether language rules make the same property cheaper or easier to check. Compare coverage and report the assumptions behind any proof.
+
+##### 6. Context locality
+
+- **Example.** When changing how a versioned file is read, the agent needs the reader, its format rules, and the callers that still use the old version.
+- **Go experiment.** Give both groups the same repository access. One starts with normal search. The other starts with a small bundle containing the reader, its contract, and known callers. Either can look up more code. Include a task with a dependency the bundle cannot resolve. Measure how much source text the model receives, how often it asks for more context, and how many edits break an old caller. Look for less source text with no material drop in acceptance. Count missed dependencies separately from cases the tool correctly flags as uncertain.
+- **Before Core.** Build and test the bundle from Go code. Use the same compatibility cases to judge any later Gergo tooling.
+
+##### 7. Token efficiency
+
+- **Example.** A checker can repeat the entire task summary after every attempt. A shorter response can give the same one-time summary up front and return only the new result on later calls.
+- **Go experiment.** Run the same change sequence with both response styles. Keep the facts, call options, and limits the same. Count model input and output tokens across all runs, including instructions, source, tool replies, and retries. Divide the total by the number of sequences that pass the independent tests and review. Report that number and the acceptance rate for each option. If no sequence passes, report total tokens and zero passes. A useful result is fewer tokens per accepted sequence with no material drop in acceptance.
+- **Before Core.** Measure the full Go workflow now. Apply the same accounting when comparing Gergo syntax with other ways to express the same program.
+
+## 2. Proposed rules for the first Gergo core
+
+These rules describe a proposed first profile, not an implemented language standard. Record changes and open decisions with a version. A syntax example can change without changing the meaning of the program.
+
+| Area | Rule for the first profile | Later or open |
+|---|---|---|
+| Modules and bindings | Use named modules, explicit imports, and visible public signatures. Bindings cannot change. Resolve names before evaluation and report missing or ambiguous symbols. | Local type inference can be added without making public interfaces implicit. Broad support for generics waits for a use case. |
+| Values and types | Use booleans, text, fixed-width signed integers, records, closed variants, and finite ordered lists. Values cannot change in the language, even if a backend shares storage internally. | Text values are equal when they match exactly in the specified Unicode representation for data exchange. Add normalization and language-specific sorting as separate operations if needed. |
+| Absence and errors | Use `Option<T>` for presence or absence and `Result<T,E>` for a successful value or named error. Match all cases in a closed variant. Separate technical failures in the host from domain decisions. | Say which variant names and error codes are public and what an old client does with unknown values. |
+| Evaluation and numbers | Pure functions give a deterministic result. Evaluate arguments from left to right. Evaluate only the chosen branch. Boolean operations short-circuit. Integer overflow and division by zero have an explicit typed error. | Avoid implicit conversions and target-specific rounding. Define currency and dates with explicit units, ranges, rounding, and calendar rules when introduced. |
+| Termination | The first fragment has no unrestricted recursion or unbounded loops. It works on finite structures. Reaching a time or memory limit produces a separate technical result. | Termination does not promise that execution fits every machine's resources. |
+| Effects and the host | The core has no implicit clock, randomness, network, database, or process access. The host can supply facts and act on a typed action proposal. | Test real Go integration. The host owns idempotency, transactions, and production guarantees until a specific Gergo profile models and tests them. |
+| Contracts | A contract can specify a type, precondition, postcondition, invariant, or boundary to the host. Conditions in the first profile are pure and have a clear result or error. The edit protocol distinguishes a code change from a contract change. | Decide how a failed public precondition is reported before the pilot. Add formal verification only where its coverage and cost make sense. |
+| Observable behavior | Compare result values or tags, error codes, explicit order, and typed action proposals. Test the reference interpreter and the built output against independently written examples. | A new target says which features it supports directly, emulates, or cannot support. It also states which behavior it promises to preserve. |
+
+For example, adding one to the largest supported integer must give the declared overflow error in both the interpreter and the Go export. A normal negative result after wraparound in Go or a panic would be a defect. A booking rejection is also distinct from a storage adapter failure. [Testing Dafny](https://doi.org/10.1145/3533767.3534382) · [Go specification](https://go.dev/ref/spec)
+
+Report checks per claim. Use `PROVEN` for a proof under stated assumptions, `RUNTIME_CHECKED` for an installed runtime check, `TESTED` for named tests, `UNKNOWN` when evidence is insufficient, and `UNSUPPORTED` when the profile does not cover the feature. A broken required property stops the edit. Decide in advance whether an unknown required property stops the edit or goes to a human. An unchanged contract file does not establish that the business intent is correct. [IronSpec](https://www.usenix.org/conference/osdi24/presentation/goldweber)
+
+## 3. Architecture and component responsibilities
+
+```mermaid
+flowchart LR
+    Repo["Source and contracts in Git"] --> Index["Symbols, types, and impact"]
+    Index --> API["Agent edit protocol"]
+    API --> Candidate["Isolated candidate tied to a revision"]
+    Candidate --> Check["Checks and independent tests"]
+    Candidate --> Core["Typed Gergo IR for the language experiment"]
+    Core --> Interpreter["Reference interpreter"]
+    Core --> Go["Go code generator and Go build tools"]
+    Interpreter --> Check
+    Go --> Check
+    Check --> Review["Reviewable diff and check report"]
+    Review --> Publish["Conditional publication"]
+```
+
+Git source and approved contracts are authoritative within each repository. The symbol index, typed syntax tree, and intermediate representation (IR) come from a versioned snapshot. The Go baseline can use the editing protocol and checks without the Gergo IR. Introduce language rules behind the same protocol so that the alternatives remain comparable. [Hazelnut](https://www.cs.cmu.edu/~comar/hazelnut-popl17/) · [Verified program merge](https://doi.org/10.1145/3276535) · [Language Server Protocol](https://microsoft.github.io/language-server-protocol/specifications/lsp/3.17/specification/#workspaceEdit) · [Git reference updates](https://git-scm.com/docs/git-update-ref)
+
+| Component | Responsibility and interface | First acceptance test |
+|---|---|---|
+| Source layer and symbol index | Read the exact project revision and build profile. Report ID, signature, contracts, source location, and dependencies with their level of certainty. Preserve comments and limit edits to intended spans. | Test a rename, move, similar declarations, and an uncommitted dependency change. Mark or reject ambiguous matches. |
+| Semantic core and reference interpreter | Parse, resolve names, and type-check into a typed tree and small IR. Run the defined fragment with a deterministic result. | Run two saved examples with stated inputs and contracts. Write the expected cases independently of the interpreter. |
+| Edit protocol and command-line tool | Provide `inspect`, `propose`, `check`, `preview`, and `apply`. Start with `replace_body` and a separate way to change a contract. Editors and agent platforms can use adapters later. | A valid patch, outdated base, wrong scope, changed protected contract, dependency change, and interrupted run each have clear results. A rejection leaves the managed reference as it was. |
+| Checker and effect boundary | Check types, symbols, scope, and revision locally. Check behavior using the stated tests or another named method. Reject implicit input and output in the pure core. | Accept an alternative valid solution. Reject a type-correct change that breaks a domain rule. An unknown host call never counts as proven. |
+| Go target profile | Translate values and errors into readable Go. Record the generator, formatter, built artifact, and versions in the export manifest. A small documented adapter can sit outside the exported pure core. | Build and test with a fixed Go version without Gergo, a model key, or a separate Gergo service. Compare the interpreter, built Go, and independent expected results across edge and version cases. |
+| Benchmark, runner, and data | Use a task sample, isolated runs, fixed budgets, and event logs. Keep the evaluator and private expected results separate from agents and prototype teams. | An outsider can reproduce the score for a public demonstration from a saved run. Private test cases stay outside the codebase and agent context before the main study. |
+| Open-source packaging | Provide installation, version rules, onboarding, conformance cases, and a way to export and leave. Document each supported integration as a profile. | An outsider can run the demo and make a compatible change from a fresh clone. Record who takes ownership after handover. |
+
+**Publication rules.** A candidate binds its base revision, content hash, protected contracts, versioned build inputs, and check report. Validate the isolated candidate. Update one managed Git reference only if its old revision matches. Recheck a later or merged candidate. This covers source publication. The host, deployment, and database have their own state changes. [Verified program merge](https://doi.org/10.1145/3276535) · [Git reference updates](https://git-scm.com/docs/git-update-ref)
+
+**The two roles of Go.** Go is the first comparison language and the first proposed source export. The implementation language is a separate choice. Go is reasonable for the small editing tool. Use whichever language lets the team keep the reference interpreter small and easy to check. Test conformance before promising more targets. Give SQL a separate relational profile when the transfer test needs it. [Testing Dafny](https://doi.org/10.1145/3533767.3534382) · [Verified SQL translation](https://doi.org/10.1145/3527327) · [Go specification](https://go.dev/ref/spec)
+
+## 4. Areas of work and experiments
+
+| Area | First sequence of changes | Behavior to preserve |
+|---|---|---|
+| D1. State, primary | Add a waiting list to a booking engine in an existing Go repository. Change cancellation, then test a rule change during a retry or restart. | No double booking, clear priority, stable errors, and a safe result when the same request repeats. Include an old client and a Go adapter in at least one test sequence. |
+| D2. Compatibility, primary | Add a variant or field to a versioned file or message format. Preserve old readers when the task requires it. | Defined round-trip behavior, stable errors, and version transitions. Let the Go baseline use suitable existing schema tools. |
+| D3. Data, secondary | Change a source schema, the meaning of one output row, or a business rule in a batch transformation. Recalculate historical data. | Rules for NULL, duplicates, keys, row grain, and rule versions. Report SQL support separately. [Verified SQL translation](https://doi.org/10.1145/3527327) · [SQL test suites](https://aclanthology.org/2020.emnlp-main.29/) |
+
+Run three experiments. The **product comparison** lets well-equipped Go and the available Gergo package use their best realistic setups. The **editing comparison** varies how the agent submits a change, while holding the notation, information, and final checks fixed. The **notation comparison** holds the IR, capabilities, information, and checker fixed. Test any new language rule as a separate intervention, with annotated Go or a simpler domain model as a possible control. [SWE-agent](https://papers.nips.cc/paper_files/paper/2024/hash/5a7c947568c1b1328ccc5230172e1e7c-Abstract-Conference.html) · [ChopChop](https://doi.org/10.1145/3776708) · [Gobra](https://doi.org/10.1007/978-3-030-81685-8_17)
+
+The primary measure is the share of complete non-data sequences that independent reviewers accept within fixed time and spending limits. Include old requirements and handover where required. For cost per accepted sequence, count all model, computing, and human costs, including failed attempts and manual rescue. If no sequence passes, report the cost and zero deliveries. Track individual steps, unsupported cases, sound or false rejections, serious errors, review time, and changes in dependencies.
+
+Pair alternatives on the same task. Record the main comparison, unit of analysis, dependencies, budget, smallest valuable gain, and tolerance for regressions before the main run. Freeze the private task set. Test the evaluator with incorrect variants and different valid solutions. Run both inherited agent sequences and replays from a fixed working version. Account for repeated runs and revisions that share a repository or task. Use another environment or model family to check the result. Report uncertainty if the evidence supports either decision. [EvalPlus](https://proceedings.neurips.cc/paper_files/paper/2023/hash/43e9d647ccd3e4b7b5baab53f0368686-Abstract-Conference.html) · [Equivalence tests](https://doi.org/10.1177/1948550617697177) · [Study design and statistical power](https://doi.org/10.1037/xge0000014) · [FeatureArc (preprint)](https://arxiv.org/abs/2610.37434) · [Coding evaluation report](https://openai.com/index/separating-signal-from-noise-coding-evaluations/)
+
+## 5. Organization, ownership, and infrastructure
+
+| Role | Owns | How to share the work |
+|---|---|---|
+| Language design | Semantics, the specification, compatibility, and open language questions. | Can be combined with compiler work at the start. |
+| Compiler and tools | Interpreter, IR, Go generator, edit protocol, and migration effort. | One lead builder and another reviewer for publication and target conformance. |
+| Evaluation | Study plans, fair comparisons, private test cases, and independent scoring. | Can stop a weak research claim. The person optimizing an approach should not decide its result alone. |
+| Pilot | Real tasks, requirements, and owners of business and operational decisions. | Let requirement and operations owners decide their parts. Ask someone else to check alternative valid solutions. |
+| Open-source maintenance | Contributions, releases, examples, maintenance, and handover. | Practice making and withdrawing a release with a second maintainer before promising support. [Programming language adoption](https://doi.org/10.1145/2509136.2509515) · [Open-source project survival](https://doi.org/10.1109/ESEM.2019.8870181) |
+
+Three people can cover these five jobs. Record responsibilities and decisions in the project change log and public design proposals where possible. A change to language meaning needs an example, a compatibility assessment, and a conformance case. Choose a license and contribution terms in M0 before publication. Explain how people can give feedback, get credit, and report problems. Someone other than the founder should be able to build or withdraw a release from the written guide.
+
+Proposed repository directories are `spec/`, `core/`, `tools/edit/`, `targets/go/`, `conformance/`, `bench/`, `examples/`, `docs/`, and `decisions/`. Start M1 with documentation, a demo task, the small Go tool, and a reproducible test run. Add the other parts when needed. Store private tasks, expected answers, future requests, and sensitive logs in a separate space with restricted access.
+
+A fresh clone should build and run public test cases without a model key. Continuous integration (CI) runs specification, conflict, and Go conformance tests in a fixed environment. Model runs have a separate spending limit. Record the run ID, code and data hashes, model and date, tool versions, budget, outcome, and measurement log. Label failed runs and configuration changes. Collect approved data and publish a reviewable package where possible. A saved replay can demonstrate the evaluation even if a model changes or disappears. It cannot reproduce every new model output. [Coding evaluation report](https://openai.com/index/separating-signal-from-noise-coding-evaluations/) · [ACM SIGSOFT empirical standards](https://www2.sigsoft.org/EmpiricalStandards/)
+
+## 6. Milestones and decisions
+
+| Milestone | Deliverable | Acceptance |
+|---|---|---|
+| **M0. Common foundation** | Charter, decision owners, proposed rules, research library, two task briefs, and calibration plan. | Someone outside the project can assess the first task. Decide ownership, license, budget, and quality requirements before publishing or buying experiment resources. |
+| **M1. Go comparison without changing languages** | A small Go tool, comparable baseline, and a booking sequence from realistic work. | Accept a correct change and reject outdated and behaviorally wrong candidates. A new agent or maintainer can do a follow-up. Measure the full cost and willingness to use the tool again. |
+| **M2. Study the contribution of the language** | A reference interpreter, shared typed core, and experimental text for one remaining problem from M1. | The remaining problem is a testable hypothesis. At least two alternatives can express the same accepted cases. Keep the interpreter separate from the evaluator. |
+| **M3. First Go export** | Readable, buildable Go, an export manifest, and conformance cases. | Built Go agrees with the interpreter and external expected results. An outsider changes the export in a clean Go setup. A serious mismatch puts support on hold. |
+| **M4. Preregistered pilot** | Product, protocol, and language experiments where feasible, with two primary areas and a smaller data test. | Freeze tasks and model conditions. Report coverage, differences, uncertainty, and real review and host work. Say where the evidence is useful and where it is too weak. |
+| **M5. Open release and next decision** | Reproducible artifacts, a conformance profile, a guide, and a decision. | An outsider reproduces the demo. A second maintainer builds and withdraws a test release. Any new target, wider effect model, or multi-agent editing gets a separate case and acceptance test. |
+
+If tools in ordinary Go deliver the benefit, prioritize the useful pieces there. If typed rules help and the text has no separate benefit, keep the syntax experimental. If both help and the exit to Go works, make a small Gergo release. If the small tool also shows little value, publish the useful research results without a support commitment. A serious flaw stops the guarantee it affects, regardless of the average outcome.
+
+## 7. First project decisions
+
+| Decision | What is needed |
+|---|---|
+| Which existing repository and first task? | A repository owner, a real follow-up, one deliberate failure case, and an independent acceptance case. |
+| What result would justify a new language? | Cost of the current Go workflow, at least one recurring class of error, and expected implementation and maintenance costs. Set the threshold before the main study. |
+| What is the boundary of the first contract? | Public outcomes, an owner, permitted changes, and a counterexample. Decide how a failed precondition is reported before coding the core. |
+| Who reviews, publishes, and takes over? | Named responsibilities across maintainers, evaluators, and pilot owners. Plan the license, private test cases, and handover. |
