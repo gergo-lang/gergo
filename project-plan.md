@@ -103,13 +103,27 @@ Report checks per claim. Use `PROVEN` for a proof under stated assumptions, `RUN
 
 ## 3. Architecture and component responsibilities
 
+### Dual-interface design
+
+The compiler supports two equally important workflows. **Build software.** Check the program and produce something that can run. Gergo starts with a reference interpreter and later uses the Go toolchain to build exported code. **Answer questions about software.** Give people and agents read-only access to types, contracts, known callers, and diagnostics from the same compiler rules.
+
+For the prototype, keep readable source and approved contracts in Git as the source of truth. The compiler builds a typed view for the selected revision and build settings. A query names that revision and returns known facts together with any gaps. An agent can propose a structured edit against the same revision. The compiler checks the edit and shows a normal source diff for review. Keep comments and text outside the change intact. Start with the parser, type checker, semantic queries, and structured diagnostics. Add native optimization if a measured need appears.
+
+For example, an agent changing `CancelBooking` can ask which callers and contracts it must consider. If the tool cannot resolve some callers, it says which part of the answer is uncertain. The agent can then propose a new function body. Type checks can catch a wrong return type. An independent behavior test can catch a duplicate offer after a retry.
+
+Keep graph-first authoring an open research question. Later, compare writing text with submitting typed expressions and symbol references. Give both the same language rules, information, and checks. Measure correct accepted changes and the full cost of making them. This comparison can run while the source in Git remains readable text.
+
+### Components and checks
+
 ```mermaid
 flowchart LR
     Repo["Source and contracts in Git"] --> Index["Symbols, types, and impact"]
+    Index --> Queries["Read-only queries and structured diagnostics"]
     Index --> API["Agent edit protocol"]
     API --> Candidate["Isolated candidate tied to a revision"]
     Candidate --> Check["Checks and independent tests"]
-    Candidate --> Core["Typed Gergo IR for the language experiment"]
+    Repo --> Core["Typed Gergo IR for the language experiment"]
+    Candidate --> Core
     Core --> Interpreter["Reference interpreter"]
     Core --> Go["Go code generator and Go build tools"]
     Interpreter --> Check
@@ -123,6 +137,7 @@ Git source and approved contracts are authoritative within each repository. The 
 | Component | Responsibility and interface | First acceptance test |
 |---|---|---|
 | Source layer and symbol index | Read the exact project revision and build profile. Report ID, signature, contracts, source location, and dependencies with their level of certainty. Preserve comments and limit edits to intended spans. | Test a rename, move, similar declarations, and an uncommitted dependency change. Mark or reject ambiguous matches. |
+| Query interface | Answer read-only questions about one revision. Return known facts with source locations and report any gaps. Make results available before a full build, even if some other code is unfinished. | Given a known caller and a call the tool cannot resolve, report the known caller and mark the answer as incomplete. Return the revision checked. |
 | Semantic core and reference interpreter | Parse, resolve names, and type-check into a typed tree and small IR. Run the defined fragment with a deterministic result. | Run two saved examples with stated inputs and contracts. Write the expected cases independently of the interpreter. |
 | Edit protocol and command-line tool | Provide `inspect`, `propose`, `check`, `preview`, and `apply`. Start with `replace_body` and a separate way to change a contract. Editors and agent platforms can use adapters later. | A valid patch, outdated base, wrong scope, changed protected contract, dependency change, and interrupted run each have clear results. A rejection leaves the managed reference as it was. |
 | Checker and effect boundary | Check types, symbols, scope, and revision locally. Check behavior using the stated tests or another named method. Reject implicit input and output in the pure core. | Accept an alternative valid solution. Reject a type-correct change that breaks a domain rule. An unknown host call never counts as proven. |
@@ -148,6 +163,17 @@ The primary measure is the share of complete non-data sequences that independent
 
 Pair alternatives on the same task. Record the main comparison, unit of analysis, dependencies, budget, smallest valuable gain, and tolerance for regressions before the main run. Freeze the private task set. Test the evaluator with incorrect variants and different valid solutions. Run both inherited agent sequences and replays from a fixed working version. Account for repeated runs and revisions that share a repository or task. Use another environment or model family to check the result. Report uncertainty if the evidence supports either decision. [EvalPlus](https://proceedings.neurips.cc/paper_files/paper/2023/hash/43e9d647ccd3e4b7b5baab53f0368686-Abstract-Conference.html) · [Equivalence tests](https://doi.org/10.1177/1948550617697177) · [Study design and statistical power](https://doi.org/10.1037/xge0000014) · [FeatureArc (preprint)](https://arxiv.org/abs/2610.37434) · [Coding evaluation report](https://openai.com/index/separating-signal-from-noise-coding-evaluations/)
 
+### Go experiment on text patches and structured edits
+
+Use the Go booking engine in M1. Ask the agent to change `CancelBooking` so retries never create a second offer and the waiting list keeps its order. Run each task twice in fresh sessions from the same revision. Repeat the comparison across tasks and runs.
+
+- **Text patch.** Submit a Git patch that changes the Go function body.
+- **Structured edit.** Submit the revision, the function ID, and the replacement Go body through `replace_body`.
+
+Both runs use the same model, source, semantic queries, contracts, allowed edit scope, diagnostic format, and final checks. Give them the same time, token, and retry limits. Review the resulting diffs in the same format and hide which tool made each change. The structured edit still uses Go text for the replacement body. This comparison tests how the edit is submitted. The typed-expression comparison comes later.
+
+Count the share of changes that pass independent behavior tests and review. Also record regressions, rejected edits, review time, and total model tokens, including failed attempts. Include a later change by a second agent to test handover. Before the main run, state how much improvement would justify keeping the edit tool and how much regression is acceptable. [Kjellberg et al. on compiler feedback and its limits](research-library.md#compiler-feedback-for-coding-agents)
+
 ## 5. Organization, ownership, and infrastructure
 
 | Role | Owns | How to share the work |
@@ -169,7 +195,7 @@ A fresh clone should build and run public test cases without a model key. Contin
 | Milestone | Deliverable | Acceptance |
 |---|---|---|
 | **M0. Common foundation** | Charter, decision owners, proposed rules, research library, two task briefs, and calibration plan. | Someone outside the project can assess the first task. Decide ownership, license, budget, and quality requirements before publishing or buying experiment resources. |
-| **M1. Go comparison without changing languages** | A small Go tool, comparable baseline, and a booking sequence from realistic work. | Accept a correct change and reject outdated and behaviorally wrong candidates. A new agent or maintainer can do a follow-up. Measure the full cost and willingness to use the tool again. |
+| **M1. Go comparison without changing languages** | A small Go tool with read-only queries and a structured edit, plus a Git patch baseline and a booking sequence from realistic work. | Queries report known facts and gaps. Accept a correct change and reject outdated and behaviorally wrong candidates. A new agent or maintainer can do a follow-up. Measure the full cost and willingness to use the tool again. |
 | **M2. Study the contribution of the language** | A reference interpreter, shared typed core, and experimental text for one remaining problem from M1. | The remaining problem is a testable hypothesis. At least two alternatives can express the same accepted cases. Keep the interpreter separate from the evaluator. |
 | **M3. First Go export** | Readable, buildable Go, an export manifest, and conformance cases. | Built Go agrees with the interpreter and external expected results. An outsider changes the export in a clean Go setup. A serious mismatch puts support on hold. |
 | **M4. Preregistered pilot** | Product, protocol, and language experiments where feasible, with two primary areas and a smaller data test. | Freeze tasks and model conditions. Report coverage, differences, uncertainty, and real review and host work. Say where the evidence is useful and where it is too weak. |

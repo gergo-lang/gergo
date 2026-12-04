@@ -29,6 +29,13 @@ These sources support the questions in the [project plan](project-plan.md). Each
 | **R17** · Gautam, Garg, Jang, Sundaresan, and Zilouchian. *RefactorBench: Evaluating Stateful Reasoning in Language Agents Through Code*. ICLR 2025. [Paper](https://proceedings.iclr.cc/paper_files/paper/2025/hash/6b44ee74539ea77d6a0d50d468724371-Abstract-Conference.html). | Uses manually written changes across files and dependencies. For F5, use it as a task design example. Gergo needs its own private sequences for the main study. |
 | **R18** · Avelino, Constantinou, Valente, and Serebrenik. *On the Abandonment and Survival of Open Source Projects*. ESEM 2019. [Paper](https://doi.org/10.1109/ESEM.2019.8870181). | Observes how maintainers take over selected popular GitHub projects. Practice transfer and release with several owners. The study does not predict survival of a new project. |
 | **R19** · Liskov and Wing. *A Behavioral Notion of Subtyping*. ACM TOPLAS, 1994. [Paper](https://doi.org/10.1145/197320.197383). | Defines how behavior, including properties over past states, can be preserved. For F2 and F4, test compatible behavior and history where the contract requires it. |
+| **R20** · Viktor Kjellberg, Miroslaw Staron, and Farnaz Fotrousi. *From LLMs to Agents in Programming: The Impact of Providing an LLM with a Compiler*. IEEE SANER 2026, pp. 103–113. [Published paper](https://doi.org/10.1109/SANER67736.2026.00021) · [Chalmers record](https://research.chalmers.se/en/publication/553123). | Iterative GCC feedback raised compilation success by 5.3 to 79.4 percentage points, depending on the model. The study compared 16 models on 699 C tasks from Rosetta Code. See the [limits and implications for Gergo](#compiler-feedback-for-coding-agents). |
+
+### Compiler feedback for coding agents
+
+**What the study measured.** The feedback group had up to five attempts. The baseline had one. The gain measures the effect of feedback and extra attempts together. The authors checked compilation and compared generated code with reference solutions using similarity scores. Functional correctness and runtime behavior were outside the evaluation. The tasks were single-file C programs from one dataset. The paper studied iterative repair with GCC messages. It left structured diagnostics and graph-based editing open. Checked 4 December 2026. [Author preprint, methods, results, and limits](https://arxiv.org/html/2601.12146v1#S5)
+
+**Use in Gergo.** Give both groups the same retry limit and use independent tests to check behavior. In the first Go experiment, give both groups the same feedback so the comparison measures how each edit is submitted. [Go experiment in the project plan](project-plan.md#go-experiment-on-text-patches-and-structured-edits)
 
 ## Preprints
 
@@ -56,4 +63,4 @@ These sources support the questions in the [project plan](project-plan.md). Each
 4. Link to the verified published version when available. Keep older version details if the title or results changed. Count one work once.
 5. Keep Gergo experiments and design decisions separate from external research. Report which setup each Gergo result applies to.
 
-Start with R05, R12, and R03 for M1. Read R01, R02, R04, and R07 before the language experiment. Read R09 and R10 before promising an export. Use R06, R13, R14, R17, and T05 for the main study. Use R15 and R18 for public support and handover decisions.
+Start with R05, R12, R03, and R20 for M1. Read R01, R02, R04, and R07 before the language experiment. Read R09 and R10 before promising an export. Use R06, R13, R14, R17, and T05 for the main study. Use R15 and R18 for public support and handover decisions.
