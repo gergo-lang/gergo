@@ -36,9 +36,10 @@ This glossary defines how Gergo uses technical terms. The [project plan](project
 | **Contract** | Stated duties and guarantees with a named owner. Check that the contract covers what matters before checking whether the code follows it. |
 | **Precondition and postcondition** | A condition the caller must meet and a property the implementation promises for a stated outcome. |
 | **Invariant** | A property that must hold in every state within a stated boundary. For example, a booking system must have at most one active booking for the same place and time. |
-| **Semantic edit** | A change addressed to a program element and its conditions, such as a function body, symbol ID, and protected interface. It also produces a normal source diff for review. |
+| **Structured edit** | A change addressed to a program element and its conditions, such as a function body, symbol ID, and protected interface. It also produces a normal source diff for review. |
 | **Implementation change and contract change** | An implementation change is expected to preserve the contract. A contract change explicitly proposes new terms and needs its own review, version, and possibly a compatibility path. |
 | **Base revision, snapshot, and candidate** | The starting revision, the exact content and build inputs checked, and the proposed end state. A commit ID alone may omit build inputs that affect the result. |
+| **Build profile** | The build inputs recorded with a revision, such as the Go toolchain, operating system, CPU architecture, build tags, and module files. The first pilot records its fixed inputs and runs with a local toolchain. |
 | **Stale edit** | An edit whose expected base has changed. Reject it or rebuild and check it against the current state. |
 | **Semantic conflict** | Two edits together break expected behavior even when they are in different files and their text merges cleanly. |
 | **Impact analysis** | A check of affected callers, tests, clients, and contracts. Report whether an effect is known, estimated, or unknown. |

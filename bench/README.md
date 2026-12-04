@@ -4,6 +4,8 @@
 
 This benchmark asks whether an AI coding agent can make several correct changes to a Go program and hand the work over. Start with the [public booking task](tasks/booking-cancellation/README.md). It is a small example with a runnable starter and visible checks. The [study plan](../project-plan.md#go-experiment-on-text-patches-and-structured-edits) describes the planned comparison with private tasks. See the [two architecture diagrams](architecture.md) for the planned runner and evaluator.
 
+For a reproducible revision test on an existing Go project, run the [public `robfig/cron` pilot](pilot/README.md). It replays two scripted changes so the Git and scoring behavior is easy to check.
+
 ## Run a public task
 
 1. Start from the task's starter revision. Record the full Git commit ID and Go version. Use a fresh checkout for each run.

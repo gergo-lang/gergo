@@ -167,7 +167,7 @@ Pair alternatives on the same task. Record the main comparison, unit of analysis
 
 ### Go benchmark
 
-The [benchmark handbook](bench/README.md) includes a runnable public Go practice task, a worked score, and the proposed benchmark architecture. Use it to try the workflow before choosing the repository and tasks for the main study.
+The [benchmark handbook](bench/README.md) includes a runnable public Go practice task, a worked score, and the proposed benchmark architecture. The [first revision pilot](bench/pilot/README.md) replays two changes on a fixed `robfig/cron` release. Use these examples to check the workflow before choosing the main-study tasks.
 
 Choose a small, maintained Go repository with a license that permits sharing the benchmark. Start with a few realistic sequences of changes and a second-agent handover. For example, a booking sequence can add a waiting list, change cancellation, and then handle a retry without creating a duplicate offer. Choose the first sequence with the repository or task owner.
 
@@ -214,8 +214,6 @@ A fresh clone should build and run public test cases without a model key. Contin
 | **M5. Open release and next decision** | Reproducible artifacts, a conformance profile, a guide, and a decision. | An outsider reproduces the demo. A second maintainer builds and withdraws a test release. Any new target, wider effect model, or multi-agent editing gets a separate case and acceptance test. |
 
 ### Decision rules for Gergo Core
-
-Set the smallest worthwhile gain, cost ceiling, and regression limit before the main study. Keep the new checks if the results support a worthwhile gain within those limits. Drop the tested approach if the evidence rules out a worthwhile gain. When the evidence is too uncertain to decide, report an inconclusive result.
 
 Set the smallest worthwhile gain, cost ceiling, and acceptable regression limits after the pilot and before the main study. Keep the editing tool if the evidence supports a worthwhile gain within those limits. If the results rule out a worthwhile gain, stop that line of tool work and publish the findings. If the range of plausible results still includes both decisions, report the result as inconclusive. A serious flaw stops the guarantee it affects.
 
