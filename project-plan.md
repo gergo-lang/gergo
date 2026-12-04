@@ -167,6 +167,8 @@ Pair alternatives on the same task. Record the main comparison, unit of analysis
 
 ### Go benchmark
 
+The [benchmark handbook](bench/README.md) includes a runnable public Go practice task, a worked score, and the proposed benchmark architecture. Use it to try the workflow before choosing the repository and tasks for the main study.
+
 Choose a small, maintained Go repository with a license that permits sharing the benchmark. Start with a few realistic sequences of changes and a second-agent handover. For example, a booking sequence can add a waiting list, change cancellation, and then handle a retry without creating a duplicate offer. Choose the first sequence with the repository or task owner.
 
 Publish practice tasks, fixed starting revisions, replay points, and instructions to run them. Keep the main study tasks and expected results private. Use independent behavior tests that accept different correct solutions. Check the tests with known failures, such as a second offer after a retry. The runner records outcomes, attempts, tool and model versions, time, and tokens. Start with a dry run and confirm that all workflows can complete the tasks. Use repeated pilot runs to estimate variation across tasks and the effort needed for review. Then decide how many distinct tasks, repositories, and model families the main study needs. A first pilot in one repository describes that setting.

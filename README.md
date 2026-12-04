@@ -7,7 +7,7 @@ Gergo is a research project on how AI coding agents make and hand over correct c
 Our first deliverable is a Go benchmark. We will build a small language core only if the results show a problem that practical Go tools leave open. English is the project language.
 
 - [Project plan and design principles](project-plan.md)
-- [Go benchmark and main experiment](project-plan.md#go-benchmark)
+- [Go benchmark handbook and practice task](bench/README.md)
 - [Roadmap](roadmap.md)
 - [Glossary](glossary.md)
 - [Research library](research-library.md)
