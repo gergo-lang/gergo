@@ -1,0 +1,13 @@
+diff --git a/parser.go b/parser.go
+index 3cf8879..ea599fa 100644
+--- a/parser.go
++++ b/parser.go
+@@ -419,6 +419,8 @@ func parseDescriptor(descriptor string, loc *time.Location) (Schedule, error) {
+ 			Location: loc,
+ 		}, nil
+ 
++	case "@minutely":
++		return Every(time.Minute), nil
+ 	}
+ 
+ 	const every = "@every "

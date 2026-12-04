@@ -2,6 +2,8 @@
 
 # Go pilot: edits when the Git revision changes
 
+The [independent replay and three-workflow comparison](comparison/README.md) records how a separate agent reproduced this pilot and what happened when two fresh agent submissions were applied to three Git revision cases.
+
 We use a real public repository for the code and write our own task, checks, and competing changes. This gives us real Go code and control over what changes between runs. The source is `robfig/cron` v3.0.1 at `ccba498c397bb90a9c84945bbb0f7af2d72b6309`. The runner keeps the upstream MIT license in its temporary checkout. Gergo's fixture files use MPL-2.0. [Upstream source and license](https://github.com/robfig/cron/tree/ccba498c397bb90a9c84945bbb0f7af2d72b6309)
 
 ## Run it

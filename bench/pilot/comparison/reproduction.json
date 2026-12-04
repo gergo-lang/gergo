@@ -1,0 +1,174 @@
+{
+  "build": {
+    "cgo": false,
+    "go_workspace": false,
+    "timezone": "UTC"
+  },
+  "changed_dependency_check": {
+    "method": "go_test",
+    "passed": true,
+    "revision": "ee1107553c16afadb61fea1bfe48e9031693fcd9",
+    "tests": {
+      "TestConstantDelayNext": "pass",
+      "TestGergoPreview": "pass",
+      "TestParseSchedule": "pass",
+      "TestParseScheduleErrors": "pass",
+      "TestStandardSpecSchedule": "pass"
+    }
+  },
+  "git": "git version 2.50.1 (Apple Git-155)",
+  "handover_check": {
+    "method": "go_test",
+    "passed": true,
+    "revision": "58068eed2b5e297e4649d2bef3deb7ca7a8e3c8b",
+    "tests": {
+      "TestConstantDelayNext": "pass",
+      "TestGergoPreview": "pass",
+      "TestParseSchedule": "pass",
+      "TestParseScheduleErrors": "pass",
+      "TestStandardSpecSchedule": "pass"
+    }
+  },
+  "protocol_version": 1,
+  "scenarios": [
+    {
+      "candidate": "20fb93b06467d5ae7a374a5fb196bba26726dae2",
+      "check": {
+        "method": "go_test",
+        "passed": true,
+        "revision": "20fb93b06467d5ae7a374a5fb196bba26726dae2",
+        "tests": {
+          "TestConstantDelayNext": "pass",
+          "TestGergoPreview": "pass",
+          "TestGergoSpecOneSecond": "pass",
+          "TestGergoSpecStandardAndInvalid": "pass",
+          "TestParseSchedule": "pass",
+          "TestParseScheduleErrors": "pass",
+          "TestStandardSpecSchedule": "pass"
+        }
+      },
+      "edit_outcome": "applied",
+      "expected_revision": "58068eed2b5e297e4649d2bef3deb7ca7a8e3c8b",
+      "head_after": "20fb93b06467d5ae7a374a5fb196bba26726dae2",
+      "head_before": "58068eed2b5e297e4649d2bef3deb7ca7a8e3c8b",
+      "name": "unchanged",
+      "points": 2,
+      "sequence_outcome": "accepted",
+      "workflow": "bound_revision"
+    },
+    {
+      "candidate": "20fb93b06467d5ae7a374a5fb196bba26726dae2",
+      "check": {
+        "method": "go_test",
+        "passed": true,
+        "revision": "20fb93b06467d5ae7a374a5fb196bba26726dae2",
+        "tests": {
+          "TestConstantDelayNext": "pass",
+          "TestGergoPreview": "pass",
+          "TestGergoSpecOneSecond": "pass",
+          "TestGergoSpecStandardAndInvalid": "pass",
+          "TestParseSchedule": "pass",
+          "TestParseScheduleErrors": "pass",
+          "TestStandardSpecSchedule": "pass"
+        }
+      },
+      "edit_outcome": "stale_revision",
+      "expected_revision": "58068eed2b5e297e4649d2bef3deb7ca7a8e3c8b",
+      "head_after": "f57e8df2e761135187a6f3ee652676d3f8c8aed3",
+      "head_before": "f57e8df2e761135187a6f3ee652676d3f8c8aed3",
+      "name": "unrelated",
+      "points": 1,
+      "sequence_outcome": "unfinished",
+      "workflow": "bound_revision"
+    },
+    {
+      "candidate": "20fb93b06467d5ae7a374a5fb196bba26726dae2",
+      "check": {
+        "method": "go_test",
+        "passed": true,
+        "revision": "20fb93b06467d5ae7a374a5fb196bba26726dae2",
+        "tests": {
+          "TestConstantDelayNext": "pass",
+          "TestGergoPreview": "pass",
+          "TestGergoSpecOneSecond": "pass",
+          "TestGergoSpecStandardAndInvalid": "pass",
+          "TestParseSchedule": "pass",
+          "TestParseScheduleErrors": "pass",
+          "TestStandardSpecSchedule": "pass"
+        }
+      },
+      "edit_outcome": "stale_revision",
+      "expected_revision": "58068eed2b5e297e4649d2bef3deb7ca7a8e3c8b",
+      "head_after": "ee1107553c16afadb61fea1bfe48e9031693fcd9",
+      "head_before": "ee1107553c16afadb61fea1bfe48e9031693fcd9",
+      "name": "dependency",
+      "points": 1,
+      "sequence_outcome": "unfinished",
+      "workflow": "bound_revision"
+    },
+    {
+      "candidate": "450fb7b07052b254a325db79a03df4d3205e83f6",
+      "check": {
+        "method": "go_test",
+        "passed": true,
+        "revision": "450fb7b07052b254a325db79a03df4d3205e83f6",
+        "tests": {
+          "TestConstantDelayNext": "pass",
+          "TestGergoPreview": "pass",
+          "TestGergoSpecOneSecond": "pass",
+          "TestGergoSpecStandardAndInvalid": "pass",
+          "TestParseSchedule": "pass",
+          "TestParseScheduleErrors": "pass",
+          "TestStandardSpecSchedule": "pass"
+        }
+      },
+      "edit_outcome": "applied",
+      "expected_revision": "f57e8df2e761135187a6f3ee652676d3f8c8aed3",
+      "head_after": "450fb7b07052b254a325db79a03df4d3205e83f6",
+      "head_before": "f57e8df2e761135187a6f3ee652676d3f8c8aed3",
+      "name": "unrelated-replay",
+      "points": 2,
+      "sequence_outcome": "accepted",
+      "workflow": "replay_and_check"
+    },
+    {
+      "candidate": "ce4eb725d49f5467f02d08ac7e9b978d31e87d18",
+      "check": {
+        "method": "go_test",
+        "passed": false,
+        "revision": "ce4eb725d49f5467f02d08ac7e9b978d31e87d18",
+        "tests": {
+          "TestConstantDelayNext": "pass",
+          "TestGergoPreview": "pass",
+          "TestGergoSpecOneSecond": "fail",
+          "TestGergoSpecStandardAndInvalid": "pass",
+          "TestParseSchedule": "pass",
+          "TestParseScheduleErrors": "pass",
+          "TestStandardSpecSchedule": "pass"
+        }
+      },
+      "edit_outcome": "blocked_by_checks",
+      "expected_revision": "ee1107553c16afadb61fea1bfe48e9031693fcd9",
+      "head_after": "ee1107553c16afadb61fea1bfe48e9031693fcd9",
+      "head_before": "ee1107553c16afadb61fea1bfe48e9031693fcd9",
+      "name": "dependency-replay",
+      "points": 1,
+      "sequence_outcome": "failed_checks",
+      "workflow": "replay_and_check"
+    }
+  ],
+  "toolchain": "go version go1.27.4 darwin/arm64",
+  "upstream": "https://github.com/robfig/cron.git",
+  "upstream_check": {
+    "method": "go_test",
+    "passed": true,
+    "revision": "ccba498c397bb90a9c84945bbb0f7af2d72b6309",
+    "tests": {
+      "TestConstantDelayNext": "pass",
+      "TestParseSchedule": "pass",
+      "TestParseScheduleErrors": "pass",
+      "TestStandardSpecSchedule": "pass"
+    }
+  },
+  "upstream_revision": "ccba498c397bb90a9c84945bbb0f7af2d72b6309"
+}
