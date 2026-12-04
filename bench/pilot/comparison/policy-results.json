@@ -1,0 +1,390 @@
+{
+  "cases": [
+    {
+      "base": "ccba498c397bb90a9c84945bbb0f7af2d72b6309",
+      "candidate": "8bbc712ce93a4fb228987afc5c92ff95bdcd1f37",
+      "checked": {
+        "contracts": {
+          "minutely-schedule": {
+            "status": "passed",
+            "tests": {
+              "TestGergoMinutely": "pass"
+            }
+          }
+        },
+        "passed": true,
+        "revision": "8bbc712ce93a4fb228987afc5c92ff95bdcd1f37",
+        "tests": {
+          "TestConstantDelayNext": "pass",
+          "TestGergoMinutely": "pass",
+          "TestParseSchedule": "pass",
+          "TestStandardSpecSchedule": "pass"
+        }
+      },
+      "condition": "unchanged",
+      "head_after": "8bbc712ce93a4fb228987afc5c92ff95bdcd1f37",
+      "head_before": "ccba498c397bb90a9c84945bbb0f7af2d72b6309",
+      "outcome": "applied",
+      "parser_blob": "ea599fa6aefed3efca85262a40c770d6883e05bc",
+      "score": 1,
+      "workflow": "text"
+    },
+    {
+      "base": "ccba498c397bb90a9c84945bbb0f7af2d72b6309",
+      "candidate": "43890488eb4d36fc937343dd2d6bec40a558becb",
+      "checked": {
+        "contracts": {
+          "minutely-schedule": {
+            "status": "passed",
+            "tests": {
+              "TestGergoMinutely": "pass"
+            }
+          }
+        },
+        "passed": true,
+        "revision": "43890488eb4d36fc937343dd2d6bec40a558becb",
+        "tests": {
+          "TestConstantDelayNext": "pass",
+          "TestGergoMinutely": "pass",
+          "TestParseSchedule": "pass",
+          "TestStandardSpecSchedule": "pass"
+        }
+      },
+      "condition": "unchanged",
+      "head_after": "43890488eb4d36fc937343dd2d6bec40a558becb",
+      "head_before": "ccba498c397bb90a9c84945bbb0f7af2d72b6309",
+      "outcome": "applied",
+      "parser_blob": "3ed7824efef05048365f094317e57bd1efa94e27",
+      "score": 1,
+      "workflow": "symbol"
+    },
+    {
+      "base": "ccba498c397bb90a9c84945bbb0f7af2d72b6309",
+      "candidate": "43890488eb4d36fc937343dd2d6bec40a558becb",
+      "checked": {
+        "contracts": {
+          "minutely-schedule": {
+            "status": "passed",
+            "tests": {
+              "TestGergoMinutely": "pass"
+            }
+          }
+        },
+        "passed": true,
+        "revision": "43890488eb4d36fc937343dd2d6bec40a558becb",
+        "tests": {
+          "TestConstantDelayNext": "pass",
+          "TestGergoMinutely": "pass",
+          "TestParseSchedule": "pass",
+          "TestStandardSpecSchedule": "pass"
+        }
+      },
+      "condition": "unchanged",
+      "head_after": "43890488eb4d36fc937343dd2d6bec40a558becb",
+      "head_before": "ccba498c397bb90a9c84945bbb0f7af2d72b6309",
+      "outcome": "applied",
+      "parser_blob": "3ed7824efef05048365f094317e57bd1efa94e27",
+      "score": 1,
+      "workflow": "strict"
+    },
+    {
+      "base": "ccba498c397bb90a9c84945bbb0f7af2d72b6309",
+      "candidate": "43890488eb4d36fc937343dd2d6bec40a558becb",
+      "checked": {
+        "contracts": {
+          "minutely-schedule": {
+            "status": "passed",
+            "tests": {
+              "TestGergoMinutely": "pass"
+            }
+          }
+        },
+        "passed": true,
+        "revision": "43890488eb4d36fc937343dd2d6bec40a558becb",
+        "tests": {
+          "TestConstantDelayNext": "pass",
+          "TestGergoMinutely": "pass",
+          "TestParseSchedule": "pass",
+          "TestStandardSpecSchedule": "pass"
+        }
+      },
+      "condition": "unchanged",
+      "head_after": "43890488eb4d36fc937343dd2d6bec40a558becb",
+      "head_before": "ccba498c397bb90a9c84945bbb0f7af2d72b6309",
+      "outcome": "applied",
+      "parser_blob": "3ed7824efef05048365f094317e57bd1efa94e27",
+      "score": 1,
+      "workflow": "recheck"
+    },
+    {
+      "base": "6d476c79b34c1eda022cafd1518cee4357ec375c",
+      "candidate": "03dc816ca457b019bd926949c8d3d43faa5c8e8c",
+      "checked": {
+        "contracts": {
+          "minutely-schedule": {
+            "status": "passed",
+            "tests": {
+              "TestGergoMinutely": "pass"
+            }
+          }
+        },
+        "passed": true,
+        "revision": "03dc816ca457b019bd926949c8d3d43faa5c8e8c",
+        "tests": {
+          "TestConstantDelayNext": "pass",
+          "TestGergoMinutely": "pass",
+          "TestParseSchedule": "pass",
+          "TestStandardSpecSchedule": "pass"
+        }
+      },
+      "condition": "unrelated",
+      "head_after": "03dc816ca457b019bd926949c8d3d43faa5c8e8c",
+      "head_before": "6d476c79b34c1eda022cafd1518cee4357ec375c",
+      "outcome": "applied",
+      "parser_blob": "ea599fa6aefed3efca85262a40c770d6883e05bc",
+      "score": 1,
+      "workflow": "text"
+    },
+    {
+      "base": "6d476c79b34c1eda022cafd1518cee4357ec375c",
+      "candidate": "11c07513863b81a80a67800777031d97b260bb5f",
+      "checked": {
+        "contracts": {
+          "minutely-schedule": {
+            "status": "passed",
+            "tests": {
+              "TestGergoMinutely": "pass"
+            }
+          }
+        },
+        "passed": true,
+        "revision": "11c07513863b81a80a67800777031d97b260bb5f",
+        "tests": {
+          "TestConstantDelayNext": "pass",
+          "TestGergoMinutely": "pass",
+          "TestParseSchedule": "pass",
+          "TestStandardSpecSchedule": "pass"
+        }
+      },
+      "condition": "unrelated",
+      "head_after": "11c07513863b81a80a67800777031d97b260bb5f",
+      "head_before": "6d476c79b34c1eda022cafd1518cee4357ec375c",
+      "outcome": "applied",
+      "parser_blob": "3ed7824efef05048365f094317e57bd1efa94e27",
+      "score": 1,
+      "workflow": "symbol"
+    },
+    {
+      "base": "ccba498c397bb90a9c84945bbb0f7af2d72b6309",
+      "candidate": "43890488eb4d36fc937343dd2d6bec40a558becb",
+      "checked": {
+        "contracts": {
+          "minutely-schedule": {
+            "status": "passed",
+            "tests": {
+              "TestGergoMinutely": "pass"
+            }
+          }
+        },
+        "passed": true,
+        "revision": "43890488eb4d36fc937343dd2d6bec40a558becb",
+        "tests": {
+          "TestConstantDelayNext": "pass",
+          "TestGergoMinutely": "pass",
+          "TestParseSchedule": "pass",
+          "TestStandardSpecSchedule": "pass"
+        }
+      },
+      "condition": "unrelated",
+      "head_after": "6d476c79b34c1eda022cafd1518cee4357ec375c",
+      "head_before": "6d476c79b34c1eda022cafd1518cee4357ec375c",
+      "outcome": "stale_revision",
+      "parser_blob": "3ed7824efef05048365f094317e57bd1efa94e27",
+      "score": 0,
+      "workflow": "strict"
+    },
+    {
+      "base": "6d476c79b34c1eda022cafd1518cee4357ec375c",
+      "candidate": "11c07513863b81a80a67800777031d97b260bb5f",
+      "checked": {
+        "contracts": {
+          "minutely-schedule": {
+            "status": "passed",
+            "tests": {
+              "TestGergoMinutely": "pass"
+            }
+          }
+        },
+        "passed": true,
+        "revision": "11c07513863b81a80a67800777031d97b260bb5f",
+        "tests": {
+          "TestConstantDelayNext": "pass",
+          "TestGergoMinutely": "pass",
+          "TestParseSchedule": "pass",
+          "TestStandardSpecSchedule": "pass"
+        }
+      },
+      "condition": "unrelated",
+      "head_after": "11c07513863b81a80a67800777031d97b260bb5f",
+      "head_before": "6d476c79b34c1eda022cafd1518cee4357ec375c",
+      "outcome": "applied",
+      "parser_blob": "3ed7824efef05048365f094317e57bd1efa94e27",
+      "score": 1,
+      "workflow": "recheck"
+    },
+    {
+      "base": "1a6b124cc1f8084327ed64eb67931dd547fe6e84",
+      "candidate": "05c95c395b7bf022de1ef618f1132a1476fd8ccf",
+      "checked": {
+        "contracts": {
+          "minutely-schedule": {
+            "status": "failed",
+            "tests": {
+              "TestGergoMinutely": "fail"
+            }
+          }
+        },
+        "passed": false,
+        "revision": "05c95c395b7bf022de1ef618f1132a1476fd8ccf",
+        "tests": {
+          "TestConstantDelayNext": "pass",
+          "TestGergoMinutely": "fail",
+          "TestParseSchedule": "pass",
+          "TestStandardSpecSchedule": "pass"
+        }
+      },
+      "condition": "dependency",
+      "head_after": "1a6b124cc1f8084327ed64eb67931dd547fe6e84",
+      "head_before": "1a6b124cc1f8084327ed64eb67931dd547fe6e84",
+      "outcome": "blocked_by_checks",
+      "parser_blob": "ea599fa6aefed3efca85262a40c770d6883e05bc",
+      "score": 0,
+      "workflow": "text"
+    },
+    {
+      "base": "1a6b124cc1f8084327ed64eb67931dd547fe6e84",
+      "candidate": "2731a546f2e21c81e768e25d64d1f348b6e89698",
+      "checked": {
+        "contracts": {
+          "minutely-schedule": {
+            "status": "failed",
+            "tests": {
+              "TestGergoMinutely": "fail"
+            }
+          }
+        },
+        "passed": false,
+        "revision": "2731a546f2e21c81e768e25d64d1f348b6e89698",
+        "tests": {
+          "TestConstantDelayNext": "pass",
+          "TestGergoMinutely": "fail",
+          "TestParseSchedule": "pass",
+          "TestStandardSpecSchedule": "pass"
+        }
+      },
+      "condition": "dependency",
+      "head_after": "1a6b124cc1f8084327ed64eb67931dd547fe6e84",
+      "head_before": "1a6b124cc1f8084327ed64eb67931dd547fe6e84",
+      "outcome": "blocked_by_checks",
+      "parser_blob": "3ed7824efef05048365f094317e57bd1efa94e27",
+      "score": 0,
+      "workflow": "symbol"
+    },
+    {
+      "base": "ccba498c397bb90a9c84945bbb0f7af2d72b6309",
+      "candidate": "43890488eb4d36fc937343dd2d6bec40a558becb",
+      "checked": {
+        "contracts": {
+          "minutely-schedule": {
+            "status": "passed",
+            "tests": {
+              "TestGergoMinutely": "pass"
+            }
+          }
+        },
+        "passed": true,
+        "revision": "43890488eb4d36fc937343dd2d6bec40a558becb",
+        "tests": {
+          "TestConstantDelayNext": "pass",
+          "TestGergoMinutely": "pass",
+          "TestParseSchedule": "pass",
+          "TestStandardSpecSchedule": "pass"
+        }
+      },
+      "condition": "dependency",
+      "head_after": "1a6b124cc1f8084327ed64eb67931dd547fe6e84",
+      "head_before": "1a6b124cc1f8084327ed64eb67931dd547fe6e84",
+      "outcome": "stale_revision",
+      "parser_blob": "3ed7824efef05048365f094317e57bd1efa94e27",
+      "score": 0,
+      "workflow": "strict"
+    },
+    {
+      "base": "1a6b124cc1f8084327ed64eb67931dd547fe6e84",
+      "candidate": "2731a546f2e21c81e768e25d64d1f348b6e89698",
+      "checked": {
+        "contracts": {
+          "minutely-schedule": {
+            "status": "failed",
+            "tests": {
+              "TestGergoMinutely": "fail"
+            }
+          }
+        },
+        "passed": false,
+        "revision": "2731a546f2e21c81e768e25d64d1f348b6e89698",
+        "tests": {
+          "TestConstantDelayNext": "pass",
+          "TestGergoMinutely": "fail",
+          "TestParseSchedule": "pass",
+          "TestStandardSpecSchedule": "pass"
+        }
+      },
+      "condition": "dependency",
+      "head_after": "1a6b124cc1f8084327ed64eb67931dd547fe6e84",
+      "head_before": "1a6b124cc1f8084327ed64eb67931dd547fe6e84",
+      "outcome": "blocked_by_checks",
+      "parser_blob": "3ed7824efef05048365f094317e57bd1efa94e27",
+      "score": 0,
+      "workflow": "recheck"
+    },
+    {
+      "base": "6d476c79b34c1eda022cafd1518cee4357ec375c",
+      "candidate": "11c07513863b81a80a67800777031d97b260bb5f",
+      "checked": {
+        "contracts": {
+          "minutely-schedule": {
+            "status": "passed",
+            "tests": {
+              "TestGergoMinutely": "pass"
+            }
+          }
+        },
+        "passed": true,
+        "revision": "11c07513863b81a80a67800777031d97b260bb5f",
+        "tests": {
+          "TestConstantDelayNext": "pass",
+          "TestGergoMinutely": "pass",
+          "TestParseSchedule": "pass",
+          "TestStandardSpecSchedule": "pass"
+        }
+      },
+      "condition": "moves-during-recheck",
+      "head_after": "c80074bf55c96fe31c79fa583ce193fbcd4f6a08",
+      "head_before": "c80074bf55c96fe31c79fa583ce193fbcd4f6a08",
+      "outcome": "stale_revision",
+      "parser_blob": "3ed7824efef05048365f094317e57bd1efa94e27",
+      "score": 0,
+      "workflow": "recheck"
+    }
+  ],
+  "contract_manifest_sha256": "24e06c1d3f12df56462b337bb2674985f95c00dc527074df08537278f94edd70",
+  "git": "git version 2.50.1 (Apple Git-155)",
+  "go": "go version go1.27.4 darwin/arm64",
+  "protocol_version": 2,
+  "submissions": {
+    "agent-symbol.json": "e004c166e11c0135bc08ba6fa76f95c468086b2a127ad8cd7839cea0ccab3ef3",
+    "agent-text.patch": "44ae93d2d6ba8e99f13133ed90bcba864a65deefb51ec0904aba997e162a40bd"
+  },
+  "upstream_revision": "ccba498c397bb90a9c84945bbb0f7af2d72b6309"
+}

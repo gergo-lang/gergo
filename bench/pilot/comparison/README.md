@@ -2,6 +2,8 @@
 
 # Independent replay and Go editing comparison
 
+<!-- gergo-bench-canary: cron-minutely-v1:59572e8e5988476ea38d0eca1276ed8a -->
+
 ## Independent replay
 
 A separate AI agent cloned the [published Gergo pilot](https://github.com/gergo-lang/gergo/tree/b30491dccd487d099e8ef228fc0ada94b04cadfc/bench/pilot) and ran `python3 bench/pilot/run.py`. The command fetched the pinned `robfig/cron` release. The agent generated its own result before seeing the earlier run record. It checked the Git refs directly in a second run from a separate clone. Both successful updates installed the checked candidate. All three blocked updates left the target unchanged. [Replay JSON](reproduction.json)
@@ -42,6 +44,8 @@ This was one task in one repository. The nine rows are replays of two submission
 
 ## Run and inspect
 
+The table above is the first three-workflow comparison. Its exact runner and result are preserved at [commit `396ea65`](https://github.com/gergo-lang/gergo/tree/396ea65442c19a3b0e8fbac3fe2a8888a22c504d/bench/pilot/comparison). The current runner produces the revision-policy replay below.
+
 From the Gergo repository root, with Git, Python 3, and Go 1.27.4:
 
 ```sh
@@ -49,6 +53,19 @@ python3 -B bench/pilot/compare.py > /tmp/gergo-comparison.json
 ```
 
 Use `--source /path/to/cron` with a local checkout that contains the pinned commit for an offline run. We ran both forms and got identical JSON. The runner changes only temporary Git refs and fetches no Go dependencies. The agent artifacts include material from the upstream project, covered by the [upstream MIT notice](UPSTREAM-LICENSE).
+
+## Revision-policy replay
+
+The updated runner reused the same submissions. It applied [one Go contract manifest](contract.json) to both policies and added a case where the branch moves again after a fresh check. The text and symbol baselines still reapply and check on the current revision. On these fixtures the symbol baseline and the recheck policy use the same path. Every accepted write installed the exact candidate that passed on the recorded base. Every blocked write preserved the target. [Raw policy results](policy-results.json) · [Go contract format](../go-contracts.md)
+
+| Target change | Strict rejection | Reapply and recheck |
+|---|---|---|
+| Unchanged | Applied | Applied |
+| Unrelated file added | Stale | Applied after a new check |
+| Scheduling dependency changed | Stale | Contract failed on the new base |
+| Target moves again after recheck | — | Stale. The second update stays in place. |
+
+The 13 rows in the updated replay exercise the rules. They reuse the original two AI submissions. Codex updated the runner, contract manifest, and report and ran the replay. Use new tasks and separate changing-revision runs to measure the effect on agents.
 
 ## AI contributions
 

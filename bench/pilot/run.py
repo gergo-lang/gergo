@@ -30,6 +30,16 @@ def command(directory, env, *args, check=True, stdin=None):
     return result
 
 
+def publish_checked(git, ref, candidate, expected):
+    result = git("update-ref", ref, candidate, expected, check=False)
+    if result.returncode == 0:
+        return "applied"
+    observed = git("rev-parse", "--verify", "--quiet", ref, check=False)
+    if observed.returncode == 1 or (observed.returncode == 0 and observed.stdout.strip() != expected):
+        return "stale_revision"
+    raise RuntimeError(f"Git could not update {ref}: {result.stderr.strip()}")
+
+
 def run_pilot(root, local_source):
     env = os.environ.copy()
     for key in ("GOOS", "GOARCH", "GOROOT", "GOFLAGS", "GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"):
@@ -140,13 +150,7 @@ def run_pilot(root, local_source):
 
         outcome = "blocked_by_checks"
         if checks["passed"]:
-            result = git("update-ref", ref, candidate, expected, check=False)
-            if not result.returncode:
-                outcome = "applied"
-            elif expected != head and "but expected" in result.stderr:
-                outcome = "stale_revision"
-            else:
-                raise RuntimeError(result.stderr)
+            outcome = publish_checked(git, ref, candidate, expected)
 
         end = revision(ref)
         if end != (candidate if outcome == "applied" else head):

@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "contracts": [
+    {
+      "id": "minutely-schedule",
+      "requirement": "With descriptors enabled, @minutely runs once per minute and matches the original @every 1m schedule. With descriptors disabled, the parser rejects it.",
+      "tests": ["TestGergoMinutely"]
+    }
+  ]
+}

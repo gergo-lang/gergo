@@ -30,7 +30,7 @@ flowchart LR
 
 ## 2. A revision changes during an edit
 
-In this test, the runner deliberately moves the target branch from revision A to revision B after the agent inspects the code. The Gergo workflow must reject the old edit. The agent can inspect B and propose a new candidate if it has time left. The benchmark records the safe rejection and scores the sequence separately.
+The runner moves the target branch from A to B after the agent inspects the code. The study compares two policies. A strict update based on A stops. A reapply-and-recheck workflow builds a new candidate on B and checks it before an update. That update can succeed only while B remains the target.
 
 ```mermaid
 sequenceDiagram
@@ -44,8 +44,19 @@ sequenceDiagram
     Gate-->>Agent: Code facts for revision A
     Runner->>Git: Apply the planned change, moving A to B
     Agent->>Gate: Propose edit based on A
-    Gate->>Git: Try to publish only if the branch still points to A
-    Git-->>Gate: Branch points to B, update rejected
-    Gate-->>Agent: Stale revision, inspect B before retrying
-    Gate-->>Runner: Record the blocked edit
+    alt Strict rejection
+        Gate->>Git: Ask to write the checked candidate only if the target is A
+        Git-->>Gate: Target is B, update refused
+        Gate-->>Runner: Record stale revision
+    else Reapply and recheck
+        Gate->>Git: Read target B for a new candidate
+        Gate->>Gate: Reapply the edit and check the new candidate on B
+        alt Edit and checks pass
+            Gate->>Git: Write the exact checked candidate only if the target is B
+            Git-->>Gate: Apply if B still matches, otherwise refuse the update
+            Gate-->>Runner: Record the write result and checked candidate
+        else Conflict or check fails
+            Gate-->>Runner: Record why the new candidate was blocked
+        end
+    end
 ```

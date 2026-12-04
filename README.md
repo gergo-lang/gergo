@@ -9,6 +9,7 @@ Our first deliverable is a Go benchmark. We will build a small language core onl
 - [Project plan and design principles](project-plan.md)
 - [Go benchmark handbook, practice task, and pilot](bench/README.md)
 - [Roadmap](roadmap.md)
+- [Project status and experiment map](STATUS.md)
 - [Repository strategy](repository-strategy.md)
 - [Glossary](glossary.md)
 - [Research library](research-library.md)

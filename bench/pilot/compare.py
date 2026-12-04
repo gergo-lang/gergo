@@ -9,12 +9,14 @@ from pathlib import Path
 import shutil
 import tempfile
 
-from run import GO, START, TAG, UPSTREAM, command
+from contracts import contract_results, load_contracts
+from run import GO, START, TAG, UPSTREAM, command, publish_checked
 
 
 FILES = Path(__file__).resolve().parent / "comparison"
 TEST = "gergo_minutely_test.go"
-SMOKE = ("Test(ConstantDelayNext|ParseSchedule|StandardSpecSchedule|GergoMinutely)$")
+SMOKE = ("TestConstantDelayNext", "TestParseSchedule", "TestStandardSpecSchedule")
+WORKFLOWS = ("text", "symbol", "strict", "recheck")
 
 
 def compare(root, local_source):
@@ -53,20 +55,24 @@ def compare(root, local_source):
 
     symbol_tool = root / "symbol-edit"
     command(root, env, "go", "build", "-o", str(symbol_tool), str(FILES / "symbol_edit.go"))
+    contracts = load_contracts(FILES / "contract.json")
+    test_names = sorted(set(SMOKE) | {name for contract in contracts for name in contract["tests"]})
+    test_filter = "^(" + "|".join(test_names) + ")$"
 
     def check(candidate):
         shutil.copyfile(FILES / TEST, workspace / TEST)
         try:
             result = command(workspace, env, "go", "test", "-count=1", "-timeout", "45s",
-                             "-run", SMOKE, "-json", "./...", check=False)
+                             "-run", test_filter, "-json", ".", check=False)
         finally:
             (workspace / TEST).unlink()
         events = [json.loads(line) for line in result.stdout.splitlines()]
         tests = {event["Test"]: event["Action"] for event in events
                  if "Test" in event and event["Action"] in ("pass", "fail", "skip")}
-        required = ("TestConstantDelayNext", "TestParseSchedule", "TestStandardSpecSchedule", "TestGergoMinutely")
-        return {"revision": candidate, "passed": not result.returncode and
-                all(tests.get(test) == "pass" for test in required), "tests": tests}
+        reports = contract_results(contracts, tests)
+        passed = (result.returncode == 0 and all(tests.get(test) == "pass" for test in SMOKE)
+                  and all(report["status"] == "passed" for report in reports.values()))
+        return {"revision": candidate, "passed": passed, "tests": tests, "contracts": reports}
 
     original = root / "original.go"
     parser = workspace / "parser.go"
@@ -94,6 +100,8 @@ def compare(root, local_source):
     checkout(START)
     (workspace / "gergo-unrelated.txt").write_text("A simulated documentation change.\n", encoding="utf-8")
     unrelated = commit("gergo-unrelated.txt", "Simulate unrelated change")
+    (workspace / "gergo-unrelated.txt").write_text("A second simulated documentation change.\n", encoding="utf-8")
+    moved_again = commit("gergo-unrelated.txt", "Simulate change during recheck")
     checkout(START)
     delay = workspace / "constantdelay.go"
     content = delay.read_text(encoding="utf-8")
@@ -104,36 +112,43 @@ def compare(root, local_source):
                                      "\t\tduration = 2 * time.Minute\n\t}\n"), encoding="utf-8")
     related = commit("constantdelay.go", "Simulate a changed one-minute schedule")
 
-    def publish(condition, head, workflow):
+    def publish(condition, head, workflow, advance_to=None):
         ref = f"refs/heads/trial-{condition}-{workflow}"
         git("update-ref", ref, START)
         git("update-ref", ref, head, START)
         kind = "text" if workflow == "text" else "symbol"
-        use_saved = workflow == "gergo" or head == START
+        use_saved = workflow == "strict" or head == START
         candidate, checks = stable[kind] if use_saved else prepare(head, kind)
         base = START if use_saved else head
+        if advance_to:
+            git("update-ref", ref, advance_to, head)
+        before_write = advance_to or head
         outcome = "blocked_by_checks"
         if checks["passed"]:
-            result = git("update-ref", ref, candidate, base, check=False)
-            if result.returncode == 0:
-                outcome = "applied"
-            elif base != head and "but expected" in result.stderr:
-                outcome = "stale_revision"
-            else:
-                raise RuntimeError(result.stderr)
+            outcome = publish_checked(git, ref, candidate, base)
         after = revision(ref)
-        if after != (candidate if outcome == "applied" else head):
+        if after != (candidate if outcome == "applied" else before_write):
             raise RuntimeError(f"Unexpected target revision for {condition}/{workflow}")
         return {"condition": condition, "workflow": workflow, "checked": checks, "base": base,
-                "head_before": head, "head_after": after, "candidate": candidate,
+                "head_before": before_write, "head_after": after, "candidate": candidate,
                 "parser_blob": revision(f"{candidate}:parser.go"), "outcome": outcome,
                 "score": int(outcome == "applied")}
 
     scenarios = [("unchanged", START), ("unrelated", unrelated), ("dependency", related)]
     cases = [publish(condition, head, workflow) for condition, head in scenarios
-             for workflow in ("text", "symbol", "gergo")]
-    return {"protocol_version": 1, "upstream_revision": START, "go": version,
+             for workflow in WORKFLOWS]
+    cases.append(publish("moves-during-recheck", unrelated, "recheck", moved_again))
+    expected = (
+        ["applied"] * 4
+        + ["applied", "applied", "stale_revision", "applied"]
+        + ["blocked_by_checks", "blocked_by_checks", "stale_revision", "blocked_by_checks"]
+        + ["stale_revision"]
+    )
+    if [case["outcome"] for case in cases] != expected:
+        raise RuntimeError(f"The fixed comparison outcomes changed:\n{json.dumps(cases, indent=2)}")
+    return {"protocol_version": 2, "upstream_revision": START, "go": version,
             "git": git("--version").stdout.strip(),
+            "contract_manifest_sha256": hashlib.sha256((FILES / "contract.json").read_bytes()).hexdigest(),
             "submissions": {path.name: hashlib.sha256(path.read_bytes()).hexdigest()
                             for path in (patch_input, symbol_input)}, "cases": cases}
 

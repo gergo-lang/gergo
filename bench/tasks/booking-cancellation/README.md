@@ -2,6 +2,8 @@
 
 # Public task: booking cancellation
 
+<!-- gergo-bench-canary: booking-cancellation-v1:af4d09083dd34445859dbf5766a9405f -->
+
 **Task ID:** `booking-cancellation-v1`
 
 **Goal:** Keep a waiting list in order when people cancel or retry a cancellation. A second agent will take over for the last change.

@@ -9,3 +9,11 @@ You can help by improving the docs, checking a research claim, or trying a [Go e
 3. Open a pull request. Explain what changed and what you checked. If an AI agent helped, say how. Review the change yourself before submitting it.
 
 Contributions use the project's [Mozilla Public License 2.0](LICENSE). Share material you have the right to contribute and keep existing license notices.
+
+## Sign-off and AI assistance
+
+Sign off each commit you submit in a pull request with `git commit -s`. The `Signed-off-by` line records your agreement to the [Developer Certificate of Origin](https://developercertificate.org/). A person signs using their own name and email after checking their right to submit the work. An agent leaves the sign-off to that person.
+
+For each AI-assisted commit, add an `Assisted-by:` trailer with the tool or agent role, such as `Assisted-by: Codex (drafted tests)`. In the pull request or result record, say which artifacts AI produced and what a person or separate agent checked. Keep private benchmark tasks and results out of issues and pull requests.
+
+Follow the [code of conduct](CODE_OF_CONDUCT.md). Report vulnerabilities through the [security policy](SECURITY.md).
